@@ -201,6 +201,63 @@ video { width: 100%; max-height: 520px; background: black; }
   resize: vertical;
   font-family: Arial, sans-serif;
 }
+
+/* NOTIFICATIONS */
+.notification-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  background: #252525;
+  padding: 12px;
+  border-radius: 10px;
+  margin: 12px 0;
+}
+.notification-bar button {
+  width: auto;
+  margin: 0;
+  padding: 9px 12px;
+}
+.notification-count {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  background: #e53935;
+  color: white;
+  font-weight: bold;
+  padding: 4px;
+  font-size: 12px;
+}
+.notification-toast {
+  position: fixed;
+  bottom: 20px;
+  left: 12px;
+  right: 12px;
+  max-width: 620px;
+  margin: auto;
+  background: #252525;
+  border: 1px solid #ffd400;
+  border-radius: 13px;
+  padding: 14px;
+  z-index: 20;
+  box-shadow: 0 5px 25px #000;
+}
+.notification-toast p {
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
+}
+.notification-toast button {
+  width: auto;
+  padding: 9px 14px;
+}
+.unread-label {
+  color: #ffd400;
+  font-size: 12px;
+  font-weight: bold;
+}
 </style>
 </head>
 
@@ -267,6 +324,18 @@ video { width: 100%; max-height: 520px; background: black; }
   <!-- MESSAGERIE PRIVEE -->
   <div class="panel">
     <h2>💬 Messagerie privée</h2>
+
+    <div class="notification-bar">
+      <strong>🔔 Nouveaux messages</strong>
+      <span id="unreadCount" class="notification-count">0</span>
+    </div>
+
+    <div id="chatNotification" class="notification-toast hidden">
+      <p id="chatNotificationText">Nouveau message reçu !</p>
+      <button id="openNotificationBtn">Voir le message</button>
+      <button id="dismissNotificationBtn" class="secondary">Fermer</button>
+    </div>
+
     <label for="chatContact">Choisir un membre</label>
     <select id="chatContact"
       style="width:100%;padding:12px;border-radius:9px;background:#252525;color:white;margin:8px 0">
@@ -312,6 +381,11 @@ let appLoading = false;
 let selectedChatUser = null;
 let chatProfiles = {};
 
+/* ETAT DES NOTIFICATIONS */
+let realtimeChannel = null;
+let unreadByUser = {};
+let latestNotificationUser = null;
+
 const $ = id => document.getElementById(id);
 
 function message(id, text) {
@@ -334,6 +408,131 @@ function showApp(user) {
   $("authPanel").classList.toggle("hidden", !!user);
   $("appPanel").classList.toggle("hidden", !user);
   $("logoutBtn").classList.toggle("hidden", !user);
+}
+
+/* NOTIFICATIONS : COMPTEUR */
+function updateUnreadBadge() {
+  const total = Object.values(unreadByUser)
+    .reduce((sum, count) => sum + count, 0);
+
+  $("unreadCount").textContent = total;
+}
+
+/* NOTIFICATIONS : ALERTE */
+function showChatNotification(senderId, content) {
+  const profile = chatProfiles[senderId];
+  const username = profile?.username || "Un membre";
+
+  latestNotificationUser = senderId;
+
+  $("chatNotificationText").textContent =
+    "🔔 Nouveau message de " + username + " : " + content;
+
+  $("chatNotification").classList.remove("hidden");
+}
+
+/* EFFACER LES NOTIFICATIONS D'UNE CONVERSATION */
+function clearUnreadFor(userId) {
+  delete unreadByUser[userId];
+  updateUnreadBadge();
+}
+
+/* OUVRIR UNE CONVERSATION DEPUIS UNE NOTIFICATION */
+async function openChatForUser(userId) {
+  if (!userId || !currentUser) return;
+
+  if (!chatProfiles[userId]) {
+    const { data, error } = await db.from("profiles")
+      .select("id, username")
+      .eq("id", userId)
+      .maybeSingle();
+
+    if (error) {
+      message("chatStatus", "Erreur : " + error.message);
+      return;
+    }
+
+    if (data) chatProfiles[userId] = data;
+  }
+
+  selectedChatUser = userId;
+  $("chatContact").value = userId;
+  clearUnreadFor(userId);
+  $("chatNotification").classList.add("hidden");
+
+  await loadChatConversation();
+  await loadChatConversations();
+}
+
+/* DEMARRER LES NOTIFICATIONS EN TEMPS REEL */
+async function startRealtimeMessages() {
+  if (!currentUser) return;
+
+  if (realtimeChannel) {
+    await db.removeChannel(realtimeChannel);
+    realtimeChannel = null;
+  }
+
+  realtimeChannel = db
+    .channel("messages-" + currentUser.id)
+    .on(
+      "postgres_changes",
+      {
+        event: "INSERT",
+        schema: "public",
+        table: "messages",
+        filter: "receiver_id=eq." + currentUser.id
+      },
+      async payload => {
+        const newMessage = payload.new;
+
+        if (!newMessage || newMessage.sender_id === currentUser.id) {
+          return;
+        }
+
+        const senderId = newMessage.sender_id;
+
+        if (!chatProfiles[senderId]) {
+          const { data } = await db.from("profiles")
+            .select("id, username")
+            .eq("id", senderId)
+            .maybeSingle();
+
+          if (data) chatProfiles[senderId] = data;
+        }
+
+        /* Si la conversation est ouverte, actualiser directement */
+        if (selectedChatUser === senderId) {
+          await loadChatConversation();
+        } else {
+          unreadByUser[senderId] =
+            (unreadByUser[senderId] || 0) + 1;
+
+          updateUnreadBadge();
+          showChatNotification(senderId, newMessage.content);
+        }
+
+        await loadChatConversations();
+      }
+    )
+    .subscribe(status => {
+      if (status === "SUBSCRIBED") {
+        message("chatStatus", "Notifications en temps réel activées 🔔");
+      }
+    });
+}
+
+/* ARRETER LES NOTIFICATIONS */
+async function stopRealtimeMessages() {
+  if (realtimeChannel) {
+    await db.removeChannel(realtimeChannel);
+    realtimeChannel = null;
+  }
+
+  unreadByUser = {};
+  latestNotificationUser = null;
+  updateUnreadBadge();
+  $("chatNotification").classList.add("hidden");
 }
 
 /* CHARGER MON PROFIL */
@@ -782,18 +981,26 @@ async function loadChatConversations() {
     const item = document.createElement("div");
     item.className = "chat-person";
 
+    const info = document.createElement("div");
+
     const name = document.createElement("strong");
     name.textContent = profile?.username || "Utilisateur";
+    info.appendChild(name);
+
+    if (unreadByUser[id]) {
+      const unread = document.createElement("div");
+      unread.className = "unread-label";
+      unread.textContent = unreadByUser[id] + " nouveau(x) message(s)";
+      info.appendChild(unread);
+    }
 
     const button = document.createElement("button");
     button.textContent = "Ouvrir";
     button.addEventListener("click", () => {
-      selectedChatUser = id;
-      $("chatContact").value = id;
-      loadChatConversation();
+      openChatForUser(id);
     });
 
-    item.append(name, button);
+    item.append(info, button);
     list.appendChild(item);
   });
 }
@@ -899,8 +1106,7 @@ $("openChatBtn").addEventListener("click", async () => {
     return;
   }
 
-  selectedChatUser = userId;
-  await loadChatConversation();
+  await openChatForUser(userId);
 });
 
 $("chatForm").addEventListener("submit", sendPrivateMessage);
@@ -909,6 +1115,17 @@ $("refreshChatBtn").addEventListener("click", async () => {
   await loadChatConversation();
   await loadChatConversations();
   message("chatStatus", "Messages actualisés.");
+});
+
+/* BOUTONS DES NOTIFICATIONS */
+$("openNotificationBtn").addEventListener("click", async () => {
+  if (latestNotificationUser) {
+    await openChatForUser(latestNotificationUser);
+  }
+});
+
+$("dismissNotificationBtn").addEventListener("click", () => {
+  $("chatNotification").classList.add("hidden");
 });
 
 /* FIL D'ACTUALITE */
@@ -1087,6 +1304,8 @@ $("loginBtn").addEventListener("click", async () => {
 
 /* DECONNEXION */
 $("logoutBtn").addEventListener("click", async () => {
+  await stopRealtimeMessages();
+
   const { error } = await db.auth.signOut();
 
   if (error) {
@@ -1119,6 +1338,7 @@ async function startApp(user) {
     await loadFollowStats();
     await loadChatContacts();
     await loadChatConversations();
+    await startRealtimeMessages();
     await loadFeed();
   } catch (error) {
     message("profileMessage", "Erreur : " + error.message);
@@ -1130,6 +1350,7 @@ async function startApp(user) {
 /* ECOUTER LES CHANGEMENTS DE CONNEXION */
 db.auth.onAuthStateChange((event, session) => {
   if (event === "SIGNED_OUT") {
+    stopRealtimeMessages();
     currentUser = null;
     currentProfile = null;
     selectedChatUser = null;
