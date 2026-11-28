@@ -18,12 +18,14 @@ button{padding:12px 16px;border:0;border-radius:8px;background:#ff3048;color:whi
 .secondary{background:#444}
 .video{width:100%;max-height:500px;border-radius:12px;background:#111}
 .hidden{display:none}
-#message,#uploadMessage{color:#ffc928;font-size:14px}
+#message,#uploadMessage,#profileMessage{color:#ffc928;font-size:14px}
+.avatar{width:65px;height:65px;border-radius:50%;background:#ffc928;color:#111;display:grid;place-items:center;font-size:27px;font-weight:bold}
 </style>
 </head>
 <body>
 <header>Afrika<span>Tok</span> 🌍</header>
 <main>
+
 <section class="card" id="auth">
 <h2>Bienvenue sur AfrikaTok ❤️</h2>
 <p>Crée ton compte ou connecte-toi.</p>
@@ -35,9 +37,13 @@ button{padding:12px 16px;border:0;border-radius:8px;background:#ff3048;color:whi
 </section>
 
 <section class="card hidden" id="account">
-<h3>Mon compte</h3>
+<h2>Mon profil 👤</h2>
+<div class="avatar" id="avatar">A</div>
 <p id="userEmail"></p>
-<button onclick="logout()">Se déconnecter</button>
+<input id="username" maxlength="30" placeholder="Choisis ton pseudonyme">
+<button onclick="saveProfile()">Enregistrer mon profil</button>
+<p id="profileMessage"></p>
+<button class="secondary" onclick="logout()">Se déconnecter</button>
 </section>
 
 <section class="card hidden" id="publish">
@@ -51,50 +57,122 @@ button{padding:12px 16px;border:0;border-radius:8px;background:#ff3048;color:whi
 <section id="feed">
 <h2>Pour toi ❤️</h2>
 <div class="card">
-<div style="height:250px;background:linear-gradient(140deg,#9b382d,#161616);display:grid;place-items:center;font-size:45px;border-radius:12px">▶</div>
+<div style="height:220px;background:linear-gradient(140deg,#9b382d,#161616);display:grid;place-items:center;font-size:45px;border-radius:12px">▶</div>
 <h3>@AfrikaTok</h3>
 <p>Bienvenue sur AfrikaTok ! Partage tes talents avec le monde 🌍</p>
 </div>
-<div class="card">
-<div style="height:250px;background:linear-gradient(140deg,#287b65,#101010);display:grid;place-items:center;font-size:45px;border-radius:12px">▶</div>
-<h3>@CreateurAfricain</h3>
-<p>Musique, danse et culture africaine ❤️</p>
-</div>
 </section>
+
 </main>
 
 <script>
 const SUPABASE_URL = "https://ppuhumkvvkpthdsfkwae.supabase.co";
 const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBwdWh1bWt2dmtwdGhkc2Zrd2FlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4Nzc1MzgsImV4cCI6MjExMTQ1MzUzOH0.17-7hYLejET_hQzLjoZfOCYSYm8om6Ban70Rcfn_2DM";
 
-const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let currentUser = null;
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentUser=null;
+let currentUsername="AfrikaTok";
 
-function message(t){
- document.getElementById("message").textContent=t;
-}
-function uploadMessage(t){
- document.getElementById("uploadMessage").textContent=t;
+function msg(id,text){
+ document.getElementById(id).textContent=text;
 }
 
 async function signup(){
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
- if(!email || password.length<6){
-  message("Entre un e-mail et un mot de passe d'au moins 6 caractères.");
+ if(!email||password.length<6){
+  msg("message","Entre un e-mail et un mot de passe d'au moins 6 caractères.");
   return;
  }
  const {error}=await db.auth.signUp({email,password});
- message(error?error.message:"Compte créé ! Vérifie tes e-mails si une confirmation est demandée.");
+ msg("message",error?error.message:"Compte créé ! Vérifie tes e-mails si une confirmation est demandée.");
 }
 
 async function login(){
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
  const {data,error}=await db.auth.signInWithPassword({email,password});
- if(error){message(error.message);return;}
- showUser(data.user);
- message("");
+ if(error){msg("message",error.message);return;}
+ await showUser(data.user);
+}
+
+async function showUser(user){
+ if(!user)return;
+ currentUser=user;
+ document.getElementById("auth").classList.add("hidden");
+ document.getElementById("account").classList.remove("hidden");
+ document.getElementById("publish").classList.remove("hidden");
+ document.getElementById("userEmail").textContent="Connecté : "+user.email;
+ await loadProfile();
+}
+
+async function loadProfile(){
+ if(!currentUser)return;
+ const {data,error}=await db.from("profiles")
+  .select("username")
+  .eq("id",currentUser.id)
+  .maybeSingle();
+
+ if(error){
+  msg("profileMessage","Erreur de chargement : "+error.message);
+  return;
+ }
+
+ if(data){
+  currentUsername=data.username;
+  document.getElementById("username").value=data.username;
+  document.getElementById("avatar").textContent=data.username.charAt(0).toUpperCase();
+ }else{
+  currentUsername="AfrikaTok";
+  document.getElementById("username").value="";
+  document.getElementById("avatar").textContent="A";
+  msg("profileMessage","Choisis ton pseudonyme pour créer ton profil.");
+ }
+}
+
+async function saveProfile(){
+ if(!currentUser)return;
+ const username=document.getElementById("username").value.trim();
+
+ if(username.length<3){
+  msg("profileMessage","Ton pseudonyme doit contenir au moins 3 caractères.");
+  return;
+ }
+
+ if(!/^[a-zA-Z0-9_]+$/.test(username)){
+  msg("profileMessage","Utilise uniquement des lettres, chiffres et tirets bas (_).");
+  return;
+ }
+
+ const {data:existing,error:checkError}=await db.from("profiles")
+  .select("id")
+  .eq("id",currentUser.id)
+  .maybeSingle();
+
+ if(checkError){
+  msg("profileMessage","Erreur : "+checkError.message);
+  return;
+ }
+
+ let result;
+ if(existing){
+  result=await db.from("profiles")
+   .update({username})
+   .eq("id",currentUser.id);
+ }else{
+  result=await db.from("profiles")
+   .insert({id:currentUser.id,username});
+ }
+
+ if(result.error){
+  msg("profileMessage","Impossible d'enregistrer : "+result.error.message);
+  return;
+ }
+
+ currentUsername=username;
+ document.getElementById("avatar").textContent=username.charAt(0).toUpperCase();
+ msg("profileMessage","Ton profil est enregistré ! 🎉");
+ await loadVideos();
 }
 
 async function logout(){
@@ -105,31 +183,24 @@ async function logout(){
  document.getElementById("auth").classList.remove("hidden");
 }
 
-function showUser(user){
- if(!user)return;
- currentUser=user;
- document.getElementById("auth").classList.add("hidden");
- document.getElementById("account").classList.remove("hidden");
- document.getElementById("publish").classList.remove("hidden");
- document.getElementById("userEmail").textContent="Connecté : "+user.email;
-}
-
 async function uploadVideo(){
  if(!currentUser){
-  uploadMessage("Connecte-toi avant de publier.");
+  msg("uploadMessage","Connecte-toi avant de publier.");
   return;
  }
+
  const input=document.getElementById("videoFile");
  const file=input.files[0];
- if(!file){uploadMessage("Choisis d'abord une vidéo.");return;}
+
+ if(!file){msg("uploadMessage","Choisis d'abord une vidéo.");return;}
  if(!file.type.startsWith("video/")){
-  uploadMessage("Choisis un fichier vidéo valide.");return;
+  msg("uploadMessage","Choisis un fichier vidéo valide.");return;
  }
  if(file.size>50*1024*1024){
-  uploadMessage("La vidéo dépasse la limite de 50 Mo.");return;
+  msg("uploadMessage","La vidéo dépasse la limite de 50 Mo.");return;
  }
 
- uploadMessage("Envoi de ta vidéo en cours...");
+ msg("uploadMessage","Envoi de ta vidéo en cours...");
  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
  const filePath=currentUser.id+"/"+Date.now()+"-"+safeName;
 
@@ -139,27 +210,56 @@ async function uploadVideo(){
   upsert:false
  });
 
- if(error){uploadMessage("Erreur : "+error.message);return;}
+ if(error){msg("uploadMessage","Erreur : "+error.message);return;}
 
  const {data}=db.storage.from("videos").getPublicUrl(filePath);
- const publicUrl=data.publicUrl;
 
  const {error:dbError}=await db.from("videos").insert({
   user_id:currentUser.id,
-  video_url:publicUrl
+  video_url:data.publicUrl
  });
 
  if(dbError){
-  uploadMessage("Vidéo envoyée, mais erreur d'enregistrement : "+dbError.message);
+  msg("uploadMessage","Vidéo envoyée, mais erreur d'enregistrement : "+dbError.message);
   return;
  }
 
  await loadVideos();
- uploadMessage("Vidéo publiée avec succès ! 🎉");
+ msg("uploadMessage","Vidéo publiée avec succès ! 🎉");
  input.value="";
 }
 
-function displayVideo(url){
+async function loadVideos(){
+ const {data,error}=await db.from("videos")
+  .select("user_id,video_url,created_at")
+  .order("created_at",{ascending:false});
+
+ if(error){
+  console.error(error.message);
+  return;
+ }
+
+ document.querySelectorAll(".published-video").forEach(el=>el.remove());
+
+ const ids=[...new Set(data.map(item=>item.user_id))];
+ let profiles={};
+
+ if(ids.length){
+  const {data:users}=await db.from("profiles")
+   .select("id,username")
+   .in("id",ids);
+
+  if(users){
+   users.forEach(user=>profiles[user.id]=user.username);
+  }
+ }
+
+ data.forEach(item=>{
+  displayVideo(item.video_url,profiles[item.user_id]||"AfrikaTok");
+ });
+}
+
+function displayVideo(url,username){
  const card=document.createElement("div");
  card.className="card published-video";
 
@@ -170,14 +270,13 @@ function displayVideo(url){
  video.className="video";
 
  const title=document.createElement("h3");
- title.textContent="@AfrikaTok";
-
- const description=document.createElement("p");
- description.textContent="Nouvelle vidéo sur AfrikaTok 🌍";
+ title.textContent="@"+username;
 
  const likeButton=document.createElement("button");
  likeButton.textContent="♡ J'aime";
- likeButton.onclick=()=>like(likeButton);
+ likeButton.onclick=()=>{
+  likeButton.textContent=likeButton.textContent.includes("♡")?"♥ J'aime":"♡ J'aime";
+ };
 
  const shareButton=document.createElement("button");
  shareButton.textContent="Partager ↗";
@@ -185,52 +284,24 @@ function displayVideo(url){
   if(navigator.share){
    navigator.share({title:"AfrikaTok",url:url});
   }else{
-   navigator.clipboard.writeText(url);
-   alert("Lien de la vidéo copié !");
+   prompt("Copie le lien de cette vidéo :",url);
   }
  };
 
- card.append(video,title,description,likeButton,shareButton);
+ card.append(video,title,likeButton,shareButton);
  document.getElementById("feed").appendChild(card);
 }
 
-async function loadVideos(){
- const {data,error}=await db
-  .from("videos")
-  .select("video_url,created_at")
-  .order("created_at",{ascending:false});
-
- if(error){
-  console.error("Erreur de chargement :",error.message);
-  return;
- }
-
- document.querySelectorAll(".published-video").forEach(el=>el.remove());
-
- data.forEach(item=>{
-  displayVideo(item.video_url);
- });
-}
-
-function like(button){
- button.textContent=button.textContent.includes("♡")?"♥ J'aime":"♡ J'aime";
-}
-
-function share(){
- if(navigator.share){
-  navigator.share({title:"AfrikaTok",url:location.href});
- }else{
-  alert("AfrikaTok : "+location.href);
- }
-}
-
-db.auth.getSession().then(({data})=>{
- if(data.session)showUser(data.session.user);
+db.auth.getSession().then(async({data})=>{
+ if(data.session)await showUser(data.session.user);
 });
 
 db.auth.onAuthStateChange((event,session)=>{
  if(session){
-  showUser(session.user);
+  currentUser=session.user;
+  document.getElementById("auth").classList.add("hidden");
+  document.getElementById("account").classList.remove("hidden");
+  document.getElementById("publish").classList.remove("hidden");
  }else{
   currentUser=null;
  }
