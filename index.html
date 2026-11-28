@@ -10,14 +10,12 @@
 
 <style>
 * { box-sizing: border-box; }
-
 body {
   margin: 0;
   background: #090909;
   color: white;
   font-family: Arial, sans-serif;
 }
-
 header {
   padding: 17px;
   display: flex;
@@ -29,31 +27,15 @@ header {
   background: #090909;
   z-index: 5;
 }
-
-header h1 {
-  margin: 0;
-  color: #ffd400;
-  font-size: 25px;
-}
-
-main {
-  max-width: 650px;
-  margin: auto;
-  padding: 15px;
-}
-
+header h1 { margin: 0; color: #ffd400; font-size: 25px; }
+main { max-width: 650px; margin: auto; padding: 15px; }
 .panel {
   background: #171717;
   padding: 17px;
   border-radius: 14px;
   margin-bottom: 17px;
 }
-
-h2 {
-  font-size: 19px;
-  margin-top: 0;
-}
-
+h2 { font-size: 19px; margin-top: 0; }
 input, button {
   width: 100%;
   padding: 13px;
@@ -61,15 +43,12 @@ input, button {
   margin: 6px 0;
   font-size: 15px;
 }
-
 input, textarea {
   background: #252525;
   color: white;
   border: 1px solid #444;
 }
-
 input[type="file"] { font-size: 13px; }
-
 button {
   border: 0;
   background: #ffd400;
@@ -77,27 +56,11 @@ button {
   font-weight: bold;
   cursor: pointer;
 }
-
-button.secondary {
-  background: #333;
-  color: white;
-}
-
+button.secondary { background: #333; color: white; }
 button:disabled { opacity: .5; }
-
 .hidden { display: none !important; }
-
-.message {
-  color: #ffd400;
-  font-size: 14px;
-}
-
-.profile {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-}
-
+.message { color: #ffd400; font-size: 14px; }
+.profile { display: flex; align-items: center; gap: 13px; }
 .avatar {
   width: 65px;
   height: 65px;
@@ -112,83 +75,66 @@ button:disabled { opacity: .5; }
   font-weight: bold;
   flex-shrink: 0;
 }
-
 .video-card {
   background: #171717;
   border-radius: 14px;
   overflow: hidden;
   margin-bottom: 20px;
 }
-
 .video-head {
   display: flex;
   gap: 10px;
   align-items: center;
   padding: 12px;
 }
-
-.video-head .avatar {
-  width: 42px;
-  height: 42px;
-  font-size: 17px;
-}
-
-video {
-  width: 100%;
-  max-height: 520px;
-  background: black;
-}
-
-.video-actions { padding: 12px; }
-
-.video-actions button {
+.video-head .avatar { width: 42px; height: 42px; font-size: 17px; }
+.video-head-info { flex: 1; min-width: 0; }
+.video-head-info strong { overflow-wrap: anywhere; }
+.video-head-info .small { margin-top: 4px; }
+.follow-button {
   width: auto;
-  padding: 9px 16px;
+  min-width: 90px;
+  padding: 9px 12px;
+  margin: 0;
+  font-size: 13px;
 }
-
-.small {
-  color: #aaa;
-  font-size: 12px;
+.follow-button.following { background: #333; color: white; }
+video { width: 100%; max-height: 520px; background: black; }
+.video-actions { padding: 12px; }
+.video-actions button { width: auto; padding: 9px 16px; }
+.small { color: #aaa; font-size: 12px; }
+.stats {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin: 15px 0;
 }
-
-/* COMMENTAIRES */
-
-.comments {
-  padding: 14px;
+.stat { color: #ddd; font-size: 14px; }
+.stat strong { color: #ffd400; font-size: 18px; }
+.following-list {
   border-top: 1px solid #333;
+  margin-top: 14px;
+  padding-top: 12px;
 }
-
-.comments h3 {
-  font-size: 17px;
-  margin: 0 0 12px;
+.following-person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid #292929;
 }
-
-.comment-list {
-  margin-bottom: 12px;
-}
-
+.following-person .avatar { width: 38px; height: 38px; font-size: 15px; }
+.comments { padding: 14px; border-top: 1px solid #333; }
+.comments h3 { font-size: 17px; margin: 0 0 12px; }
+.comment-list { margin-bottom: 12px; }
 .comment {
   padding: 10px 0;
   border-bottom: 1px solid #292929;
   overflow-wrap: anywhere;
 }
-
-.comment strong {
-  color: #ffd400;
-  font-size: 14px;
-}
-
-.comment p {
-  margin: 5px 0;
-  font-size: 14px;
-  white-space: pre-wrap;
-}
-
-.comment-date {
-  color: #888;
-  font-size: 11px;
-}
-
+.comment strong { color: #ffd400; font-size: 14px; }
+.comment p { margin: 5px 0; font-size: 14px; white-space: pre-wrap; }
+.comment-date { color: #888; font-size: 11px; }
 .comment-form textarea {
   width: 100%;
   min-height: 65px;
@@ -198,102 +144,80 @@ video {
   font-family: Arial, sans-serif;
   font-size: 14px;
 }
-
-.comment-form button {
-  margin-top: 7px;
-}
+.comment-form button { margin-top: 7px; }
 </style>
 </head>
 
 <body>
-
 <header>
   <h1>AFRIKATOK</h1>
   <button id="logoutBtn" class="secondary hidden"
-    style="width:auto;margin:0">
-    Déconnexion
-  </button>
+    style="width:auto;margin:0">Déconnexion</button>
 </header>
 
 <main>
-
 <section id="authPanel" class="panel">
   <h2>Bienvenue sur AfrikaTok</h2>
-
   <input id="email" type="email" placeholder="Adresse e-mail">
   <input id="password" type="password" placeholder="Mot de passe">
-
   <button id="signupBtn">Créer mon compte</button>
   <button id="loginBtn" class="secondary">Me connecter</button>
-
   <p id="authMessage" class="message"></p>
 </section>
 
 <section id="appPanel" class="hidden">
-
   <div class="panel">
     <h2>Mon profil</h2>
-
     <div class="profile">
       <img id="myAvatar" class="avatar hidden" alt="Ma photo">
       <div id="myInitial" class="avatar">A</div>
-
       <div>
         <strong id="myUsername">Mon profil</strong>
         <p class="small">Mon compte AfrikaTok</p>
       </div>
     </div>
 
+    <div class="stats">
+      <div class="stat"><strong id="myFollowers">0</strong><br>Abonnés</div>
+      <div class="stat"><strong id="myFollowing">0</strong><br>Abonnements</div>
+    </div>
+
     <input id="username" type="text"
       placeholder="Pseudonyme (lettres, chiffres, _)">
-
-    <button id="saveProfileBtn">
-      Enregistrer mon profil
-    </button>
+    <button id="saveProfileBtn">Enregistrer mon profil</button>
 
     <label for="avatarFile">Choisir ma photo de profil</label>
     <input id="avatarFile" type="file" accept="image/*">
-
     <button id="uploadAvatarBtn">Envoyer ma photo</button>
-
     <p id="profileMessage" class="message"></p>
+
+    <div class="following-list">
+      <h3>👥 Les personnes que je suis</h3>
+      <div id="myFollowingList" class="small">
+        Chargement des abonnements...
+      </div>
+    </div>
   </div>
 
   <div class="panel">
     <h2>Publier une vidéo 🎬</h2>
-
-    <p class="small">
-      Choisis une vidéo sur ton téléphone (maximum 50 Mo).
-    </p>
-
+    <p class="small">Choisis une vidéo sur ton téléphone (maximum 50 Mo).</p>
     <input id="videoFile" type="file" accept="video/*">
-
     <button id="publishBtn">Publier ma vidéo</button>
-
     <p id="videoMessage" class="message"></p>
   </div>
 
   <h2>Fil d'actualité</h2>
   <div id="feed"></div>
-
 </section>
 </main>
 
 <script>
 /* CONNEXION SUPABASE */
+const SUPABASE_URL = "https://ppuhumkvvkpthdsfkwae.supabase.co";
+const SUPABASE_KEY = "sb_publishable_vWD5MaggGzvEI0FDB0TFmQ_rHCBjous";
 
-const SUPABASE_URL =
-  "https://ppuhumkvvkpthdsfkwae.supabase.co";
-
-const SUPABASE_KEY =
-  "sb_publishable_vWD5MaggGzvEI0FDB0TFmQ_rHCBjous";
-
-const db = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
-/* VARIABLES */
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 let currentUser = null;
 let currentProfile = null;
@@ -301,21 +225,14 @@ let appLoading = false;
 
 const $ = id => document.getElementById(id);
 
-/* MESSAGES */
-
 function message(id, text) {
   $(id).textContent = text;
 }
 
-/* PROTECTION DU TEXTE */
-
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
+    "&": "&amp;", "<": "&lt;", ">": "&gt;",
+    '"': "&quot;", "'": "&#39;"
   })[char]);
 }
 
@@ -323,59 +240,41 @@ function safeFileName(name) {
   return name.replace(/[^a-zA-Z0-9._-]/g, "_");
 }
 
-/* AFFICHAGE */
-
 function showApp(user) {
   currentUser = user;
-
   $("authPanel").classList.toggle("hidden", !!user);
   $("appPanel").classList.toggle("hidden", !user);
   $("logoutBtn").classList.toggle("hidden", !user);
 }
 
-/* CHARGER LE PROFIL */
-
+/* CHARGER MON PROFIL */
 async function loadProfile() {
   if (!currentUser) return;
 
-  const { data, error } = await db
-    .from("profiles")
-    .select("*")
-    .eq("id", currentUser.id)
-    .maybeSingle();
+  const { data, error } = await db.from("profiles")
+    .select("*").eq("id", currentUser.id).maybeSingle();
 
   if (error) throw error;
 
   if (!data) {
-    const defaultName =
-      "user_" + currentUser.id.slice(0, 8);
-
+    const defaultName = "user_" + currentUser.id.slice(0, 8);
     const { data: created, error: createError } = await db
       .from("profiles")
-      .insert({
-        id: currentUser.id,
-        username: defaultName
-      })
-      .select()
-      .single();
+      .insert({ id: currentUser.id, username: defaultName })
+      .select().single();
 
     if (createError) throw createError;
-
     currentProfile = created;
   } else {
     currentProfile = data;
   }
 
   $("username").value = currentProfile.username || "";
-
-  $("myUsername").textContent =
-    currentProfile.username || "Mon profil";
-
+  $("myUsername").textContent = currentProfile.username || "Mon profil";
   updateMyAvatar(currentProfile.avatar_url);
 }
 
-/* AFFICHER LA PHOTO */
-
+/* PHOTO DE PROFIL */
 function updateMyAvatar(url) {
   if (url) {
     $("myAvatar").src = url;
@@ -384,37 +283,28 @@ function updateMyAvatar(url) {
   } else {
     $("myAvatar").classList.add("hidden");
     $("myInitial").classList.remove("hidden");
-
     $("myInitial").textContent =
-      (currentProfile?.username || "A")
-        .charAt(0).toUpperCase();
+      (currentProfile?.username || "A").charAt(0).toUpperCase();
   }
 }
 
-/* ENREGISTRER LE PROFIL */
-
+/* ENREGISTRER MON PROFIL */
 async function saveProfile() {
   if (!currentUser) return;
 
   const username = $("username").value.trim();
 
   if (!/^[a-zA-Z0-9_]{3,25}$/.test(username)) {
-    message(
-      "profileMessage",
-      "Utilise 3 à 25 caractères : lettres, chiffres ou _"
-    );
+    message("profileMessage",
+      "Utilise 3 à 25 caractères : lettres, chiffres ou _");
     return;
   }
 
-  const { data, error } = await db
-    .from("profiles")
-    .upsert({
-      id: currentUser.id,
-      username: username,
-      avatar_url: currentProfile?.avatar_url || null
-    }, { onConflict: "id" })
-    .select()
-    .single();
+  const { data, error } = await db.from("profiles").upsert({
+    id: currentUser.id,
+    username,
+    avatar_url: currentProfile?.avatar_url || null
+  }, { onConflict: "id" }).select().single();
 
   if (error) {
     message("profileMessage", "Erreur : " + error.message);
@@ -422,32 +312,26 @@ async function saveProfile() {
   }
 
   currentProfile = data;
-
   $("myUsername").textContent = username;
   updateMyAvatar(data.avatar_url);
-
   message("profileMessage", "Ton profil est enregistré ! 🎉");
-
   await loadFeed();
+  await loadFollowStats();
 }
 
-/* ENVOYER UNE PHOTO DE PROFIL */
-
+/* ENVOYER UNE PHOTO */
 async function uploadAvatar() {
   if (!currentUser) return;
 
   const file = $("avatarFile").files[0];
-
   if (!file) {
     message("profileMessage", "Choisis d'abord une photo.");
     return;
   }
-
   if (!file.type.startsWith("image/")) {
     message("profileMessage", "Choisis un fichier image.");
     return;
   }
-
   if (file.size > 5 * 1024 * 1024) {
     message("profileMessage", "La photo ne doit pas dépasser 5 Mo.");
     return;
@@ -457,46 +341,31 @@ async function uploadAvatar() {
   message("profileMessage", "Envoi de la photo en cours...");
 
   try {
-    const path =
-      currentUser.id + "/" + Date.now() +
+    const path = currentUser.id + "/" + Date.now() +
       "-" + safeFileName(file.name);
 
-    const { error: uploadError } = await db.storage
-      .from("avatars")
-      .upload(path, file, {
-        contentType: file.type
-      });
+    const { error: uploadError } = await db.storage.from("avatars")
+      .upload(path, file, { contentType: file.type });
 
     if (uploadError) throw uploadError;
 
-    const { data: publicData } = db.storage
-      .from("avatars")
-      .getPublicUrl(path);
+    const { data: publicData } = db.storage.from("avatars").getPublicUrl(path);
 
-    const avatarUrl = publicData.publicUrl;
-
-    const { data, error } = await db
-      .from("profiles")
-      .upsert({
-        id: currentUser.id,
-        username: currentProfile?.username ||
-          ("user_" + currentUser.id.slice(0, 8)),
-        avatar_url: avatarUrl
-      }, { onConflict: "id" })
-      .select()
-      .single();
+    const { data, error } = await db.from("profiles").upsert({
+      id: currentUser.id,
+      username: currentProfile?.username ||
+        ("user_" + currentUser.id.slice(0, 8)),
+      avatar_url: publicData.publicUrl
+    }, { onConflict: "id" }).select().single();
 
     if (error) throw error;
 
     currentProfile = data;
     $("myUsername").textContent = data.username;
-    updateMyAvatar(avatarUrl);
+    updateMyAvatar(data.avatar_url);
     $("avatarFile").value = "";
-
     message("profileMessage", "Photo de profil enregistrée ! 🎉");
-
     await loadFeed();
-
   } catch (error) {
     message("profileMessage", "Erreur : " + error.message);
   } finally {
@@ -505,22 +374,18 @@ async function uploadAvatar() {
 }
 
 /* PUBLIER UNE VIDEO */
-
 async function publishVideo() {
   if (!currentUser) return;
 
   const file = $("videoFile").files[0];
-
   if (!file) {
     message("videoMessage", "Choisis d'abord une vidéo.");
     return;
   }
-
   if (!file.type.startsWith("video/")) {
     message("videoMessage", "Choisis un fichier vidéo.");
     return;
   }
-
   if (file.size > 50 * 1024 * 1024) {
     message("videoMessage", "La vidéo dépasse la limite de 50 Mo.");
     return;
@@ -530,37 +395,26 @@ async function publishVideo() {
   message("videoMessage", "Publication en cours...");
 
   try {
-    const path =
-      currentUser.id + "/" + Date.now() +
+    const path = currentUser.id + "/" + Date.now() +
       "-" + safeFileName(file.name);
 
-    const { error: uploadError } = await db.storage
-      .from("videos")
-      .upload(path, file, {
-        contentType: file.type
-      });
+    const { error: uploadError } = await db.storage.from("videos")
+      .upload(path, file, { contentType: file.type });
 
     if (uploadError) throw uploadError;
 
-    const { data: publicData } = db.storage
-      .from("videos")
-      .getPublicUrl(path);
+    const { data: publicData } = db.storage.from("videos").getPublicUrl(path);
 
-    const { error: insertError } = await db
-      .from("videos")
-      .insert({
-        user_id: currentUser.id,
-        video_url: publicData.publicUrl
-      });
+    const { error: insertError } = await db.from("videos").insert({
+      user_id: currentUser.id,
+      video_url: publicData.publicUrl
+    });
 
     if (insertError) throw insertError;
 
     $("videoFile").value = "";
-
     message("videoMessage", "Vidéo publiée avec succès ! 🎉");
-
     await loadFeed();
-
   } catch (error) {
     message("videoMessage", "Erreur : " + error.message);
   } finally {
@@ -568,23 +422,119 @@ async function publishVideo() {
   }
 }
 
-/* CHARGER LES COMMENTAIRES */
+/* CHARGER LES ABONNEMENTS ET LES STATISTIQUES */
+async function loadFollowStats() {
+  if (!currentUser) return;
 
+  const { data: follows, error } = await db
+    .from("follows")
+    .select("follower_id, following_id");
+
+  if (error) {
+    message("profileMessage", "Erreur abonnements : " + error.message);
+    return;
+  }
+
+  const allFollows = follows || [];
+  const followers = allFollows.filter(
+    item => item.following_id === currentUser.id
+  );
+  const following = allFollows.filter(
+    item => item.follower_id === currentUser.id
+  );
+
+  $("myFollowers").textContent = followers.length;
+  $("myFollowing").textContent = following.length;
+
+  const list = $("myFollowingList");
+  list.replaceChildren();
+
+  if (following.length === 0) {
+    list.textContent = "Tu ne suis encore personne.";
+    return;
+  }
+
+  const ids = following.map(item => item.following_id);
+  const { data: profiles, error: profileError } = await db
+    .from("profiles").select("id, username, avatar_url").in("id", ids);
+
+  if (profileError) {
+    list.textContent = "Impossible de charger cette liste.";
+    return;
+  }
+
+  (profiles || []).forEach(profile => {
+    const person = document.createElement("div");
+    person.className = "following-person";
+
+    if (profile.avatar_url) {
+      const img = document.createElement("img");
+      img.className = "avatar";
+      img.src = profile.avatar_url;
+      img.alt = "";
+      person.appendChild(img);
+    } else {
+      const initial = document.createElement("div");
+      initial.className = "avatar";
+      initial.textContent = (profile.username || "U").charAt(0).toUpperCase();
+      person.appendChild(initial);
+    }
+
+    const name = document.createElement("strong");
+    name.textContent = profile.username || "Utilisateur";
+    person.appendChild(name);
+    list.appendChild(person);
+  });
+}
+
+/* SUIVRE OU NE PLUS SUIVRE */
+async function toggleFollow(userId, button) {
+  if (!currentUser) return;
+
+  if (userId === currentUser.id) return;
+
+  button.disabled = true;
+
+  const alreadyFollowing = button.dataset.following === "true";
+
+  try {
+    if (alreadyFollowing) {
+      const { error } = await db.from("follows")
+        .delete()
+        .eq("follower_id", currentUser.id)
+        .eq("following_id", userId);
+
+      if (error) throw error;
+    } else {
+      const { error } = await db.from("follows").insert({
+        follower_id: currentUser.id,
+        following_id: userId
+      });
+
+      if (error) throw error;
+    }
+
+    await loadFeed();
+    await loadFollowStats();
+  } catch (error) {
+    alert("Erreur abonnement : " + error.message);
+    button.disabled = false;
+  }
+}
+
+/* COMMENTAIRES */
 async function loadComments(videoId) {
   const container = $("comments-" + videoId);
   if (!container) return;
 
   container.textContent = "Chargement des commentaires...";
 
-  const { data: comments, error } = await db
-    .from("comments")
-    .select("*")
-    .eq("video_id", videoId)
+  const { data: comments, error } = await db.from("comments")
+    .select("*").eq("video_id", videoId)
     .order("created_at", { ascending: true });
 
   if (error) {
-    container.textContent =
-      "Impossible de charger les commentaires : " + error.message;
+    container.textContent = "Impossible de charger les commentaires : " + error.message;
     return;
   }
 
@@ -593,14 +543,10 @@ async function loadComments(videoId) {
     return;
   }
 
-  const userIds = [
-    ...new Set(comments.map(c => c.user_id))
-  ];
+  const userIds = [...new Set(comments.map(c => c.user_id))];
 
   const { data: profiles, error: profileError } = await db
-    .from("profiles")
-    .select("id, username")
-    .in("id", userIds);
+    .from("profiles").select("id, username").in("id", userIds);
 
   if (profileError) {
     container.textContent = "Impossible de charger les profils.";
@@ -608,7 +554,6 @@ async function loadComments(videoId) {
   }
 
   const profileMap = {};
-
   (profiles || []).forEach(profile => {
     profileMap[profile.id] = profile.username;
   });
@@ -620,23 +565,19 @@ async function loadComments(videoId) {
     item.className = "comment";
 
     const username = document.createElement("strong");
-    username.textContent =
-      profileMap[comment.user_id] || "Utilisateur";
+    username.textContent = profileMap[comment.user_id] || "Utilisateur";
 
     const content = document.createElement("p");
     content.textContent = comment.content;
 
     const date = document.createElement("span");
     date.className = "comment-date";
-    date.textContent = new Date(comment.created_at)
-      .toLocaleString("fr-FR");
+    date.textContent = new Date(comment.created_at).toLocaleString("fr-FR");
 
     item.append(username, content, date);
     container.appendChild(item);
   });
 }
-
-/* PUBLIER UN COMMENTAIRE */
 
 async function publishComment(videoId, content, button) {
   if (!currentUser) {
@@ -645,12 +586,10 @@ async function publishComment(videoId, content, button) {
   }
 
   content = content.trim();
-
   if (!content) {
     alert("Écris un commentaire avant de publier.");
     return;
   }
-
   if (content.length > 500) {
     alert("Maximum 500 caractères.");
     return;
@@ -659,13 +598,11 @@ async function publishComment(videoId, content, button) {
   button.disabled = true;
   button.textContent = "Publication...";
 
-  const { error } = await db
-    .from("comments")
-    .insert({
-      video_id: videoId,
-      user_id: currentUser.id,
-      content: content
-    });
+  const { error } = await db.from("comments").insert({
+    video_id: videoId,
+    user_id: currentUser.id,
+    content
+  });
 
   button.disabled = false;
   button.textContent = "Publier mon commentaire";
@@ -675,182 +612,155 @@ async function publishComment(videoId, content, button) {
     return;
   }
 
-  const form = button.closest("form");
-  form.querySelector("textarea").value = "";
-
+  button.closest("form").querySelector("textarea").value = "";
   await loadComments(videoId);
 }
 
 /* FIL D'ACTUALITE */
-
 async function loadFeed() {
   const feed = $("feed");
+  feed.innerHTML = "<p class='small'>Chargement des vidéos...</p>";
 
-  feed.innerHTML =
-    "<p class='small'>Chargement des vidéos...</p>";
-
-  const { data: videos, error } = await db
-    .from("videos")
-    .select("*")
-    .order("created_at", { ascending: false });
+  const { data: videos, error } = await db.from("videos")
+    .select("*").order("created_at", { ascending: false });
 
   if (error) {
-    feed.textContent =
-      "Erreur de chargement : " + error.message;
+    feed.textContent = "Erreur de chargement : " + error.message;
     return;
   }
 
   if (!videos || videos.length === 0) {
-    feed.textContent =
-      "Aucune vidéo pour le moment. Publie la première !";
+    feed.textContent = "Aucune vidéo pour le moment. Publie la première !";
     return;
   }
 
-  const userIds = [
-    ...new Set(videos.map(v => v.user_id))
-  ];
+  const userIds = [...new Set(videos.map(v => v.user_id))];
 
   const { data: profiles, error: profileError } = await db
-    .from("profiles")
-    .select("id, username, avatar_url")
-    .in("id", userIds);
+    .from("profiles").select("id, username, avatar_url").in("id", userIds);
 
   if (profileError) {
-    feed.textContent =
-      "Erreur de chargement des profils : " +
-      profileError.message;
+    feed.textContent = "Erreur de chargement des profils : " + profileError.message;
     return;
   }
 
   const profileMap = {};
+  (profiles || []).forEach(p => { profileMap[p.id] = p; });
 
-  (profiles || []).forEach(p => {
-    profileMap[p.id] = p;
-  });
+  const { data: follows, error: followsError } = await db
+    .from("follows").select("follower_id, following_id");
+
+  if (followsError) {
+    feed.textContent = "Erreur abonnements : " + followsError.message;
+    return;
+  }
+
+  const allFollows = follows || [];
 
   feed.innerHTML = videos.map(video => {
     const profile = profileMap[video.user_id] || {};
-
-    const username =
-      profile.username || "Utilisateur AfrikaTok";
-
-    const initial =
-      username.charAt(0).toUpperCase();
+    const username = profile.username || "Utilisateur AfrikaTok";
+    const initial = username.charAt(0).toUpperCase();
 
     const avatar = profile.avatar_url
-      ? `<img class="avatar"
-          src="${escapeHTML(profile.avatar_url)}"
-          alt="">`
-      : `<div class="avatar">
-          ${escapeHTML(initial)}
-        </div>`;
+      ? `<img class="avatar" src="${escapeHTML(profile.avatar_url)}" alt="">`
+      : `<div class="avatar">${escapeHTML(initial)}</div>`;
+
+    const creatorFollowers = allFollows.filter(
+      item => item.following_id === video.user_id
+    ).length;
+
+    const isMe = video.user_id === currentUser.id;
+    const isFollowing = allFollows.some(
+      item => item.follower_id === currentUser.id &&
+              item.following_id === video.user_id
+    );
+
+    const followButton = isMe ? "" : `
+      <button class="follow-button ${isFollowing ? "following" : ""}"
+        data-follow-id="${escapeHTML(video.user_id)}"
+        data-following="${isFollowing}">
+        ${isFollowing ? "Abonné ✓" : "＋ Suivre"}
+      </button>`;
 
     return `
       <article class="video-card">
-
         <div class="video-head">
           ${avatar}
-          <strong>${escapeHTML(username)}</strong>
+          <div class="video-head-info">
+            <strong>${escapeHTML(username)}</strong>
+            <div class="small">${creatorFollowers} abonné(s)</div>
+          </div>
+          ${followButton}
         </div>
 
         <video controls playsinline preload="metadata"
-          src="${escapeHTML(video.video_url)}">
-        </video>
+          src="${escapeHTML(video.video_url)}"></video>
 
         <div class="video-actions">
-          <button class="secondary likeBtn">
-            ♡ J'aime
-          </button>
+          <button class="secondary likeBtn">♡ J'aime</button>
           <span class="small">AfrikaTok</span>
         </div>
 
         <section class="comments">
           <h3>💬 Commentaires</h3>
-
-          <div class="comment-list"
-            id="comments-${escapeHTML(video.id)}">
+          <div class="comment-list" id="comments-${escapeHTML(video.id)}">
             Chargement...
           </div>
-
-          <form class="comment-form"
-            data-video-id="${escapeHTML(video.id)}">
-
+          <form class="comment-form" data-video-id="${escapeHTML(video.id)}">
             <textarea maxlength="500"
-              placeholder="Écris ton commentaire..."
-              required></textarea>
-
-            <button type="submit">
-              Publier mon commentaire
-            </button>
+              placeholder="Écris ton commentaire..." required></textarea>
+            <button type="submit">Publier mon commentaire</button>
           </form>
         </section>
-
-      </article>
-    `;
+      </article>`;
   }).join("");
-
-  /* BOUTONS J'AIME */
 
   feed.querySelectorAll(".likeBtn").forEach(button => {
     button.addEventListener("click", () => {
-      button.textContent =
-        button.textContent.includes("♡")
-          ? "♥ J'aime"
-          : "♡ J'aime";
+      button.textContent = button.textContent.includes("♡")
+        ? "♥ J'aime" : "♡ J'aime";
     });
   });
 
-  /* CHARGER ET PUBLIER LES COMMENTAIRES */
+  feed.querySelectorAll(".follow-button").forEach(button => {
+    button.addEventListener("click", () => {
+      toggleFollow(button.dataset.followId, button);
+    });
+  });
 
   feed.querySelectorAll(".comment-form").forEach(form => {
     const videoId = form.dataset.videoId;
-
     loadComments(videoId);
 
     form.addEventListener("submit", async event => {
       event.preventDefault();
-
       const button = form.querySelector("button");
       const content = form.querySelector("textarea").value;
-
       await publishComment(videoId, content, button);
     });
   });
 }
 
 /* CREER UN COMPTE */
-
 $("signupBtn").addEventListener("click", async () => {
   const email = $("email").value.trim();
   const password = $("password").value;
 
   if (!email || password.length < 6) {
-    message(
-      "authMessage",
-      "Entre ton e-mail et un mot de passe d'au moins 6 caractères."
-    );
+    message("authMessage",
+      "Entre ton e-mail et un mot de passe d'au moins 6 caractères.");
     return;
   }
 
   $("signupBtn").disabled = true;
-
   try {
-    const { data, error } = await db.auth.signUp({
-      email,
-      password
-    });
-
+    const { data, error } = await db.auth.signUp({ email, password });
     if (error) throw error;
 
-    if (data.session) {
-      message("authMessage", "Compte créé !");
-    } else {
-      message(
-        "authMessage",
-        "Compte créé. Vérifie tes e-mails pour confirmer ton inscription."
-      );
-    }
-
+    message("authMessage", data.session
+      ? "Compte créé !"
+      : "Compte créé. Vérifie tes e-mails pour confirmer ton inscription.");
   } catch (error) {
     message("authMessage", error.message);
   } finally {
@@ -859,7 +769,6 @@ $("signupBtn").addEventListener("click", async () => {
 });
 
 /* CONNEXION */
-
 $("loginBtn").addEventListener("click", async () => {
   const email = $("email").value.trim();
   const password = $("password").value;
@@ -870,17 +779,10 @@ $("loginBtn").addEventListener("click", async () => {
   }
 
   $("loginBtn").disabled = true;
-
   try {
-    const { error } = await db.auth.signInWithPassword({
-      email,
-      password
-    });
-
+    const { error } = await db.auth.signInWithPassword({ email, password });
     if (error) throw error;
-
     message("authMessage", "Connexion réussie !");
-
   } catch (error) {
     message("authMessage", error.message);
   } finally {
@@ -889,29 +791,23 @@ $("loginBtn").addEventListener("click", async () => {
 });
 
 /* DECONNEXION */
-
 $("logoutBtn").addEventListener("click", async () => {
   const { error } = await db.auth.signOut();
-
   if (error) {
     alert(error.message);
     return;
   }
-
   currentUser = null;
   currentProfile = null;
-
   showApp(null);
 });
 
 /* BOUTONS */
-
 $("saveProfileBtn").addEventListener("click", saveProfile);
 $("uploadAvatarBtn").addEventListener("click", uploadAvatar);
 $("publishBtn").addEventListener("click", publishVideo);
 
 /* DEMARRER L'APPLICATION */
-
 async function startApp(user) {
   if (!user || appLoading) return;
 
@@ -920,6 +816,7 @@ async function startApp(user) {
 
   try {
     await loadProfile();
+    await loadFollowStats();
     await loadFeed();
   } catch (error) {
     message("profileMessage", "Erreur : " + error.message);
@@ -929,13 +826,11 @@ async function startApp(user) {
 }
 
 /* ECOUTER LES CHANGEMENTS DE CONNEXION */
-
 db.auth.onAuthStateChange((event, session) => {
   if (event === "SIGNED_OUT") {
     currentUser = null;
     currentProfile = null;
     showApp(null);
-
   } else if (
     (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") &&
     session?.user
@@ -945,7 +840,6 @@ db.auth.onAuthStateChange((event, session) => {
 });
 
 /* INITIALISATION */
-
 (async function init() {
   const { data, error } = await db.auth.getSession();
 
@@ -961,6 +855,5 @@ db.auth.onAuthStateChange((event, session) => {
   }
 })();
 </script>
-
 </body>
 </html>
