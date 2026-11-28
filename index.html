@@ -161,10 +161,7 @@ video { width: 100%; max-height: 520px; background: black; }
   padding: 11px;
   border-bottom: 1px solid #333;
 }
-.chat-person button {
-  width: auto;
-  margin: 0;
-}
+.chat-person button { width: auto; margin: 0; }
 .chat-messages {
   background: #101010;
   border-radius: 10px;
@@ -212,11 +209,6 @@ video { width: 100%; max-height: 520px; background: black; }
   padding: 12px;
   border-radius: 10px;
   margin: 12px 0;
-}
-.notification-bar button {
-  width: auto;
-  margin: 0;
-  padding: 9px 12px;
 }
 .notification-count {
   display: inline-flex;
@@ -347,15 +339,22 @@ video { width: 100%; max-height: 520px; background: black; }
     <div id="chatList" class="chat-list">Chargement...</div>
 
     <div id="chatArea" class="chat-box hidden">
-      <h3 id="chatTitle">Conversation</h3>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <h3 id="chatTitle">Conversation</h3>
+        <button id="closeChatBtn" type="button" class="secondary"
+          style="width:auto;margin:0">Fermer ✖</button>
+      </div>
+
       <div id="chatMessages" class="chat-messages">
         Sélectionne une conversation.
       </div>
+
       <form id="chatForm">
         <textarea id="chatText" maxlength="2000"
           placeholder="Écris ton message..." required></textarea>
         <button id="sendChatBtn" type="submit">Envoyer le message</button>
       </form>
+
       <button id="refreshChatBtn" class="secondary">
         Actualiser les messages
       </button>
@@ -381,7 +380,6 @@ let appLoading = false;
 let selectedChatUser = null;
 let chatProfiles = {};
 
-/* ETAT DES NOTIFICATIONS */
 let realtimeChannel = null;
 let unreadByUser = {};
 let latestNotificationUser = null;
@@ -410,7 +408,7 @@ function showApp(user) {
   $("logoutBtn").classList.toggle("hidden", !user);
 }
 
-/* NOTIFICATIONS : COMPTEUR */
+/* COMPTEUR DE NOTIFICATIONS */
 function updateUnreadBadge() {
   const total = Object.values(unreadByUser)
     .reduce((sum, count) => sum + count, 0);
@@ -418,7 +416,7 @@ function updateUnreadBadge() {
   $("unreadCount").textContent = total;
 }
 
-/* NOTIFICATIONS : ALERTE */
+/* AFFICHER UNE ALERTE */
 function showChatNotification(senderId, content) {
   const profile = chatProfiles[senderId];
   const username = profile?.username || "Un membre";
@@ -437,7 +435,7 @@ function clearUnreadFor(userId) {
   updateUnreadBadge();
 }
 
-/* OUVRIR UNE CONVERSATION DEPUIS UNE NOTIFICATION */
+/* OUVRIR UNE CONVERSATION */
 async function openChatForUser(userId) {
   if (!userId || !currentUser) return;
 
@@ -457,6 +455,7 @@ async function openChatForUser(userId) {
 
   selectedChatUser = userId;
   $("chatContact").value = userId;
+
   clearUnreadFor(userId);
   $("chatNotification").classList.add("hidden");
 
@@ -464,7 +463,7 @@ async function openChatForUser(userId) {
   await loadChatConversations();
 }
 
-/* DEMARRER LES NOTIFICATIONS EN TEMPS REEL */
+/* NOTIFICATIONS EN TEMPS REEL */
 async function startRealtimeMessages() {
   if (!currentUser) return;
 
@@ -473,20 +472,22 @@ async function startRealtimeMessages() {
     realtimeChannel = null;
   }
 
+  const userId = currentUser.id;
+
   realtimeChannel = db
-    .channel("messages-" + currentUser.id)
+    .channel("messages-" + userId)
     .on(
       "postgres_changes",
       {
         event: "INSERT",
         schema: "public",
         table: "messages",
-        filter: "receiver_id=eq." + currentUser.id
+        filter: "receiver_id=eq." + userId
       },
       async payload => {
         const newMessage = payload.new;
 
-        if (!newMessage || newMessage.sender_id === currentUser.id) {
+        if (!newMessage || newMessage.sender_id === userId) {
           return;
         }
 
@@ -501,15 +502,19 @@ async function startRealtimeMessages() {
           if (data) chatProfiles[senderId] = data;
         }
 
-        /* Si la conversation est ouverte, actualiser directement */
-        if (selectedChatUser === senderId) {
+        const conversationIsOpen =
+          selectedChatUser === senderId &&
+          !$("chatArea").classList.contains("hidden") &&
+          !document.hidden;
+
+        if (conversationIsOpen) {
           await loadChatConversation();
         } else {
           unreadByUser[senderId] =
             (unreadByUser[senderId] || 0) + 1;
 
           updateUnreadBadge();
-          showChatNotification(senderId, newMessage.content);
+          showChatNotification(senderId, newMessage.content || "");
         }
 
         await loadChatConversations();
@@ -518,6 +523,10 @@ async function startRealtimeMessages() {
     .subscribe(status => {
       if (status === "SUBSCRIBED") {
         message("chatStatus", "Notifications en temps réel activées 🔔");
+      } else if (status === "CHANNEL_ERROR" ||
+                 status === "TIMED_OUT") {
+        message("chatStatus",
+          "Erreur de connexion aux notifications. Vérifie ta connexion.");
       }
     });
 }
@@ -546,6 +555,7 @@ async function loadProfile() {
 
   if (!data) {
     const defaultName = "user_" + currentUser.id.slice(0, 8);
+
     const { data: created, error: createError } = await db
       .from("profiles")
       .insert({ id: currentUser.id, username: defaultName })
@@ -613,14 +623,17 @@ async function uploadAvatar() {
   if (!currentUser) return;
 
   const file = $("avatarFile").files[0];
+
   if (!file) {
     message("profileMessage", "Choisis d'abord une photo.");
     return;
   }
+
   if (!file.type.startsWith("image/")) {
     message("profileMessage", "Choisis un fichier image.");
     return;
   }
+
   if (file.size > 5 * 1024 * 1024) {
     message("profileMessage", "La photo ne doit pas dépasser 5 Mo.");
     return;
@@ -638,7 +651,8 @@ async function uploadAvatar() {
 
     if (uploadError) throw uploadError;
 
-    const { data: publicData } = db.storage.from("avatars").getPublicUrl(path);
+    const { data: publicData } =
+      db.storage.from("avatars").getPublicUrl(path);
 
     const { data, error } = await db.from("profiles").upsert({
       id: currentUser.id,
@@ -667,14 +681,17 @@ async function publishVideo() {
   if (!currentUser) return;
 
   const file = $("videoFile").files[0];
+
   if (!file) {
     message("videoMessage", "Choisis d'abord une vidéo.");
     return;
   }
+
   if (!file.type.startsWith("video/")) {
     message("videoMessage", "Choisis un fichier vidéo.");
     return;
   }
+
   if (file.size > 50 * 1024 * 1024) {
     message("videoMessage", "La vidéo dépasse la limite de 50 Mo.");
     return;
@@ -692,7 +709,8 @@ async function publishVideo() {
 
     if (uploadError) throw uploadError;
 
-    const { data: publicData } = db.storage.from("videos").getPublicUrl(path);
+    const { data: publicData } =
+      db.storage.from("videos").getPublicUrl(path);
 
     const { error: insertError } = await db.from("videos").insert({
       user_id: currentUser.id,
@@ -711,7 +729,7 @@ async function publishVideo() {
   }
 }
 
-/* CHARGER LES ABONNEMENTS ET LES STATISTIQUES */
+/* ABONNEMENTS ET STATISTIQUES */
 async function loadFollowStats() {
   if (!currentUser) return;
 
@@ -725,9 +743,11 @@ async function loadFollowStats() {
   }
 
   const allFollows = follows || [];
+
   const followers = allFollows.filter(
     item => item.following_id === currentUser.id
   );
+
   const following = allFollows.filter(
     item => item.follower_id === currentUser.id
   );
@@ -744,8 +764,11 @@ async function loadFollowStats() {
   }
 
   const ids = following.map(item => item.following_id);
+
   const { data: profiles, error: profileError } = await db
-    .from("profiles").select("id, username, avatar_url").in("id", ids);
+    .from("profiles")
+    .select("id, username, avatar_url")
+    .in("id", ids);
 
   if (profileError) {
     list.textContent = "Impossible de charger cette liste.";
@@ -765,7 +788,8 @@ async function loadFollowStats() {
     } else {
       const initial = document.createElement("div");
       initial.className = "avatar";
-      initial.textContent = (profile.username || "U").charAt(0).toUpperCase();
+      initial.textContent =
+        (profile.username || "U").charAt(0).toUpperCase();
       person.appendChild(initial);
     }
 
@@ -816,11 +840,13 @@ async function loadComments(videoId) {
   container.textContent = "Chargement des commentaires...";
 
   const { data: comments, error } = await db.from("comments")
-    .select("*").eq("video_id", videoId)
+    .select("*")
+    .eq("video_id", videoId)
     .order("created_at", { ascending: true });
 
   if (error) {
-    container.textContent = "Impossible de charger les commentaires : " + error.message;
+    container.textContent =
+      "Impossible de charger les commentaires : " + error.message;
     return;
   }
 
@@ -832,7 +858,9 @@ async function loadComments(videoId) {
   const userIds = [...new Set(comments.map(c => c.user_id))];
 
   const { data: profiles, error: profileError } = await db
-    .from("profiles").select("id, username").in("id", userIds);
+    .from("profiles")
+    .select("id, username")
+    .in("id", userIds);
 
   if (profileError) {
     container.textContent = "Impossible de charger les profils.";
@@ -858,7 +886,8 @@ async function loadComments(videoId) {
 
     const date = document.createElement("span");
     date.className = "comment-date";
-    date.textContent = new Date(comment.created_at).toLocaleString("fr-FR");
+    date.textContent =
+      new Date(comment.created_at).toLocaleString("fr-FR");
 
     item.append(username, content, date);
     container.appendChild(item);
@@ -872,10 +901,12 @@ async function publishComment(videoId, content, button) {
   }
 
   content = content.trim();
+
   if (!content) {
     alert("Écris un commentaire avant de publier.");
     return;
   }
+
   if (content.length > 500) {
     alert("Maximum 500 caractères.");
     return;
@@ -902,7 +933,7 @@ async function publishComment(videoId, content, button) {
   await loadComments(videoId);
 }
 
-/* MESSAGERIE PRIVEE */
+/* MESSAGERIE PRIVEE : CONTACTS */
 async function loadChatContacts() {
   if (!currentUser) return;
 
@@ -929,6 +960,7 @@ async function loadChatContacts() {
   });
 }
 
+/* CHARGER LES CONVERSATIONS */
 async function loadChatConversations() {
   if (!currentUser) return;
 
@@ -963,7 +995,8 @@ async function loadChatConversations() {
   }
 
   const { data: profiles, error: profileError } = await db.from("profiles")
-    .select("id, username").in("id", ids);
+    .select("id, username")
+    .in("id", ids);
 
   if (profileError) {
     list.textContent = "Impossible de charger les membres.";
@@ -990,7 +1023,8 @@ async function loadChatConversations() {
     if (unreadByUser[id]) {
       const unread = document.createElement("div");
       unread.className = "unread-label";
-      unread.textContent = unreadByUser[id] + " nouveau(x) message(s)";
+      unread.textContent =
+        unreadByUser[id] + " nouveau(x) message(s)";
       info.appendChild(unread);
     }
 
@@ -1005,10 +1039,12 @@ async function loadChatConversations() {
   });
 }
 
+/* CHARGER UNE CONVERSATION */
 async function loadChatConversation() {
   if (!currentUser || !selectedChatUser) return;
 
   const profile = chatProfiles[selectedChatUser];
+
   $("chatArea").classList.remove("hidden");
   $("chatTitle").textContent =
     "Discussion avec " + (profile?.username || "Utilisateur");
@@ -1048,7 +1084,8 @@ async function loadChatConversation() {
     content.textContent = msg.content;
 
     const date = document.createElement("small");
-    date.textContent = new Date(msg.created_at).toLocaleString("fr-FR");
+    date.textContent =
+      new Date(msg.created_at).toLocaleString("fr-FR");
 
     bubble.append(content, date);
     container.appendChild(bubble);
@@ -1057,6 +1094,7 @@ async function loadChatConversation() {
   container.scrollTop = container.scrollHeight;
 }
 
+/* ENVOYER UN MESSAGE */
 async function sendPrivateMessage(event) {
   event.preventDefault();
 
@@ -1098,6 +1136,7 @@ async function sendPrivateMessage(event) {
   }
 }
 
+/* OUVRIR UNE CONVERSATION */
 $("openChatBtn").addEventListener("click", async () => {
   const userId = $("chatContact").value;
 
@@ -1109,6 +1148,16 @@ $("openChatBtn").addEventListener("click", async () => {
   await openChatForUser(userId);
 });
 
+/* FERMER UNE CONVERSATION */
+$("closeChatBtn").addEventListener("click", () => {
+  selectedChatUser = null;
+  $("chatArea").classList.add("hidden");
+  $("chatContact").value = "";
+  message("chatStatus",
+    "Conversation fermée. Tu peux recevoir des notifications 🔔");
+});
+
+/* EVENEMENTS DE LA MESSAGERIE */
 $("chatForm").addEventListener("submit", sendPrivateMessage);
 
 $("refreshChatBtn").addEventListener("click", async () => {
@@ -1134,7 +1183,8 @@ async function loadFeed() {
   feed.innerHTML = "<p class='small'>Chargement des vidéos...</p>";
 
   const { data: videos, error } = await db.from("videos")
-    .select("*").order("created_at", { ascending: false });
+    .select("*")
+    .order("created_at", { ascending: false });
 
   if (error) {
     feed.textContent = "Erreur de chargement : " + error.message;
@@ -1142,25 +1192,32 @@ async function loadFeed() {
   }
 
   if (!videos || videos.length === 0) {
-    feed.textContent = "Aucune vidéo pour le moment. Publie la première !";
+    feed.textContent =
+      "Aucune vidéo pour le moment. Publie la première !";
     return;
   }
 
   const userIds = [...new Set(videos.map(v => v.user_id))];
 
   const { data: profiles, error: profileError } = await db
-    .from("profiles").select("id, username, avatar_url").in("id", userIds);
+    .from("profiles")
+    .select("id, username, avatar_url")
+    .in("id", userIds);
 
   if (profileError) {
-    feed.textContent = "Erreur de chargement des profils : " + profileError.message;
+    feed.textContent =
+      "Erreur de chargement des profils : " + profileError.message;
     return;
   }
 
   const profileMap = {};
-  (profiles || []).forEach(p => { profileMap[p.id] = p; });
+  (profiles || []).forEach(p => {
+    profileMap[p.id] = p;
+  });
 
   const { data: follows, error: followsError } = await db
-    .from("follows").select("follower_id, following_id");
+    .from("follows")
+    .select("follower_id, following_id");
 
   if (followsError) {
     feed.textContent = "Erreur abonnements : " + followsError.message;
@@ -1183,6 +1240,7 @@ async function loadFeed() {
     ).length;
 
     const isMe = video.user_id === currentUser.id;
+
     const isFollowing = allFollows.some(
       item => item.follower_id === currentUser.id &&
               item.following_id === video.user_id
@@ -1266,8 +1324,11 @@ $("signupBtn").addEventListener("click", async () => {
   }
 
   $("signupBtn").disabled = true;
+
   try {
-    const { data, error } = await db.auth.signUp({ email, password });
+    const { data, error } =
+      await db.auth.signUp({ email, password });
+
     if (error) throw error;
 
     message("authMessage", data.session
@@ -1291,9 +1352,15 @@ $("loginBtn").addEventListener("click", async () => {
   }
 
   $("loginBtn").disabled = true;
+
   try {
-    const { error } = await db.auth.signInWithPassword({ email, password });
+    const { error } = await db.auth.signInWithPassword({
+      email,
+      password
+    });
+
     if (error) throw error;
+
     message("authMessage", "Connexion réussie !");
   } catch (error) {
     message("authMessage", error.message);
@@ -1317,6 +1384,7 @@ $("logoutBtn").addEventListener("click", async () => {
   currentProfile = null;
   selectedChatUser = null;
   chatProfiles = {};
+
   $("chatArea").classList.add("hidden");
   showApp(null);
 });
@@ -1356,10 +1424,7 @@ db.auth.onAuthStateChange((event, session) => {
     selectedChatUser = null;
     chatProfiles = {};
     showApp(null);
-  } else if (
-    (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") &&
-    session?.user
-  ) {
+  } else if (event === "SIGNED_IN" && session?.user) {
     startApp(session.user);
   }
 });
