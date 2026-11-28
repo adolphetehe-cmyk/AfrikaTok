@@ -10,53 +10,82 @@
   <style>
     * { box-sizing: border-box; }
     body {
-      margin: 0; background: #090909; color: white;
+      margin: 0;
+      background: #090909;
+      color: white;
       font-family: Arial, sans-serif;
     }
     header {
-      padding: 17px; display: flex; justify-content: space-between;
-      align-items: center; border-bottom: 1px solid #292929;
-      position: sticky; top: 0; background: #090909; z-index: 5;
+      padding: 17px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #292929;
+      position: sticky;
+      top: 0;
+      background: #090909;
+      z-index: 5;
     }
     header h1 { margin: 0; color: #ffd400; font-size: 25px; }
     main { max-width: 650px; margin: auto; padding: 15px; }
     .panel {
-      background: #171717; padding: 17px; border-radius: 14px;
+      background: #171717;
+      padding: 17px;
+      border-radius: 14px;
       margin-bottom: 17px;
     }
     h2 { font-size: 19px; margin-top: 0; }
     input, button {
-      width: 100%; padding: 13px; border-radius: 9px;
-      margin: 6px 0; font-size: 15px;
+      width: 100%;
+      padding: 13px;
+      border-radius: 9px;
+      margin: 6px 0;
+      font-size: 15px;
     }
     input {
-      background: #252525; color: white;
+      background: #252525;
+      color: white;
       border: 1px solid #444;
     }
     input[type="file"] { font-size: 13px; }
     button {
-      border: 0; background: #ffd400; color: #111;
-      font-weight: bold; cursor: pointer;
+      border: 0;
+      background: #ffd400;
+      color: #111;
+      font-weight: bold;
+      cursor: pointer;
     }
     button.secondary { background: #333; color: white; }
     button:disabled { opacity: .5; }
     .hidden { display: none !important; }
     .message { color: #ffd400; font-size: 14px; }
-    .profile {
-      display: flex; align-items: center; gap: 13px;
-    }
+    .profile { display: flex; align-items: center; gap: 13px; }
     .avatar {
-      width: 65px; height: 65px; border-radius: 50%;
-      object-fit: cover; background: #ffd400;
-      color: #111; display: flex; align-items: center;
-      justify-content: center; font-size: 25px; font-weight: bold;
+      width: 65px;
+      height: 65px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #ffd400;
+      color: #111;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 25px;
+      font-weight: bold;
       flex-shrink: 0;
     }
     .video-card {
-      background: #171717; border-radius: 14px;
-      overflow: hidden; margin-bottom: 20px;
+      background: #171717;
+      border-radius: 14px;
+      overflow: hidden;
+      margin-bottom: 20px;
     }
-    .video-head { display: flex; gap: 10px; align-items: center; padding: 12px; }
+    .video-head {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      padding: 12px;
+    }
     .video-head .avatar { width: 42px; height: 42px; font-size: 17px; }
     video { width: 100%; max-height: 520px; background: black; }
     .video-actions { padding: 12px; }
@@ -64,8 +93,8 @@
     .small { color: #aaa; font-size: 12px; }
   </style>
 </head>
-<body>
 
+<body>
 <header>
   <h1>AFRIKATOK</h1>
   <button id="logoutBtn" class="secondary hidden"
@@ -93,9 +122,11 @@
           <p class="small">Mon compte AfrikaTok</p>
         </div>
       </div>
+
       <input id="username" type="text"
         placeholder="Pseudonyme (lettres, chiffres, _)">
       <button id="saveProfileBtn">Enregistrer mon profil</button>
+
       <label for="avatarFile">Choisir ma photo de profil</label>
       <input id="avatarFile" type="file" accept="image/*">
       <button id="uploadAvatarBtn">Envoyer ma photo</button>
@@ -117,12 +148,18 @@
 
 <script>
 const SUPABASE_URL = "https://ppuhumkvvkpthdsfkwae.supabase.co";
-const SUPABASE_KEY = "so_publishable_vWD5MaggGzvEI0FDB0TFm-Q_rHCBjous";
 
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+/* COLLE ICI TA VRAIE CLE sb_publishable_ DE SUPABASE */
+const SUPABASE_KEY = "COLLE_TA_CLE_SB_PUBLISHABLE_ICI";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
 
 let currentUser = null;
 let currentProfile = null;
+let appLoading = false;
 
 const $ = id => document.getElementById(id);
 
@@ -132,8 +169,11 @@ function message(id, text) {
 
 function escapeHTML(value) {
   return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;",
-    '"': "&quot;", "'": "&#39;"
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
   })[char]);
 }
 
@@ -161,9 +201,13 @@ async function loadProfile() {
 
   if (!data) {
     const defaultName = "user_" + currentUser.id.slice(0, 8);
+
     const { data: created, error: createError } = await db
       .from("profiles")
-      .insert({ id: currentUser.id, username: defaultName })
+      .insert({
+        id: currentUser.id,
+        username: defaultName
+      })
       .select()
       .single();
 
@@ -174,7 +218,9 @@ async function loadProfile() {
   }
 
   $("username").value = currentProfile.username || "";
-  $("myUsername").textContent = currentProfile.username || "Mon profil";
+  $("myUsername").textContent =
+    currentProfile.username || "Mon profil";
+
   updateMyAvatar(currentProfile.avatar_url);
 }
 
@@ -197,8 +243,10 @@ async function saveProfile() {
   const username = $("username").value.trim();
 
   if (!/^[a-zA-Z0-9_]{3,25}$/.test(username)) {
-    message("profileMessage",
-      "Utilise 3 à 25 caractères : lettres, chiffres ou _");
+    message(
+      "profileMessage",
+      "Utilise 3 à 25 caractères : lettres, chiffres ou _"
+    );
     return;
   }
 
@@ -206,7 +254,7 @@ async function saveProfile() {
     .from("profiles")
     .upsert({
       id: currentUser.id,
-      username: username,
+      username,
       avatar_url: currentProfile?.avatar_url || null
     }, { onConflict: "id" })
     .select()
@@ -220,6 +268,7 @@ async function saveProfile() {
   currentProfile = data;
   $("myUsername").textContent = username;
   updateMyAvatar(data.avatar_url);
+
   message("profileMessage", "Ton profil est enregistré ! 🎉");
   await loadFeed();
 }
@@ -228,6 +277,7 @@ async function uploadAvatar() {
   if (!currentUser) return;
 
   const file = $("avatarFile").files[0];
+
   if (!file) {
     message("profileMessage", "Choisis d'abord une photo.");
     return;
@@ -278,7 +328,10 @@ async function uploadAvatar() {
     currentProfile = data;
     $("myUsername").textContent = data.username;
     updateMyAvatar(avatarUrl);
+
+    $("avatarFile").value = "";
     message("profileMessage", "Photo de profil enregistrée ! 🎉");
+
     await loadFeed();
 
   } catch (error) {
@@ -336,6 +389,7 @@ async function publishVideo() {
 
     $("videoFile").value = "";
     message("videoMessage", "Vidéo publiée avec succès ! 🎉");
+
     await loadFeed();
 
   } catch (error) {
@@ -360,7 +414,8 @@ async function loadFeed() {
   }
 
   if (!videos || videos.length === 0) {
-    feed.textContent = "Aucune vidéo pour le moment. Publie la première !";
+    feed.textContent =
+      "Aucune vidéo pour le moment. Publie la première !";
     return;
   }
 
@@ -372,8 +427,8 @@ async function loadFeed() {
     .in("id", userIds);
 
   if (profileError) {
-    feed.textContent = "Erreur de chargement des profils : " +
-      profileError.message;
+    feed.textContent =
+      "Erreur de chargement des profils : " + profileError.message;
     return;
   }
 
@@ -384,6 +439,7 @@ async function loadFeed() {
     const profile = profileMap[video.user_id] || {};
     const username = profile.username || "Utilisateur AfrikaTok";
     const initial = username.charAt(0).toUpperCase();
+
     const avatar = profile.avatar_url
       ? `<img class="avatar" src="${escapeHTML(profile.avatar_url)}" alt="">`
       : `<div class="avatar">${escapeHTML(initial)}</div>`;
@@ -407,7 +463,8 @@ async function loadFeed() {
   feed.querySelectorAll(".likeBtn").forEach(button => {
     button.addEventListener("click", () => {
       button.textContent = button.textContent.includes("♡")
-        ? "♥ J'aime" : "♡ J'aime";
+        ? "♥ J'aime"
+        : "♡ J'aime";
     });
   });
 }
@@ -417,12 +474,17 @@ $("signupBtn").addEventListener("click", async () => {
   const password = $("password").value;
 
   if (!email || password.length < 6) {
-    message("authMessage",
-      "Entre ton e-mail et un mot de passe d'au moins 6 caractères.");
+    message(
+      "authMessage",
+      "Entre ton e-mail et un mot de passe d'au moins 6 caractères."
+    );
     return;
   }
 
-  const { data, error } = await db.auth.signUp({ email, password });
+  const { data, error } = await db.auth.signUp({
+    email,
+    password
+  });
 
   if (error) {
     message("authMessage", error.message);
@@ -432,31 +494,32 @@ $("signupBtn").addEventListener("click", async () => {
   if (data.session) {
     message("authMessage", "Compte créé !");
   } else {
-    message("authMessage",
-      "Compte créé. Vérifie tes e-mails pour confirmer ton inscription.");
+    message(
+      "authMessage",
+      "Compte créé. Vérifie tes e-mails pour confirmer ton inscription."
+    );
   }
 });
 
 $("loginBtn").addEventListener("click", async () => {
-  const { data, error } = await db.auth.signInWithPassword({
+  const { error } = await db.auth.signInWithPassword({
     email: $("email").value.trim(),
     password: $("password").value
   });
 
   if (error) {
     message("authMessage", error.message);
-    return;
   }
-
-  await startApp(data.user);
 });
 
 $("logoutBtn").addEventListener("click", async () => {
   const { error } = await db.auth.signOut();
+
   if (error) {
     alert(error.message);
     return;
   }
+
   currentUser = null;
   currentProfile = null;
   showApp(null);
@@ -467,7 +530,9 @@ $("uploadAvatarBtn").addEventListener("click", uploadAvatar);
 $("publishBtn").addEventListener("click", publishVideo);
 
 async function startApp(user) {
-  if (!user) return;
+  if (!user || appLoading) return;
+
+  appLoading = true;
   showApp(user);
 
   try {
@@ -475,6 +540,8 @@ async function startApp(user) {
     await loadFeed();
   } catch (error) {
     message("profileMessage", "Erreur : " + error.message);
+  } finally {
+    appLoading = false;
   }
 }
 
@@ -483,7 +550,7 @@ db.auth.onAuthStateChange((event, session) => {
     currentUser = null;
     currentProfile = null;
     showApp(null);
-  } else if (session?.user) {
+  } else if (event === "SIGNED_IN" && session?.user) {
     startApp(session.user);
   }
 });
