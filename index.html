@@ -313,7 +313,6 @@ video { width: 100%; max-height: 520px; background: black; }
     <p id="videoMessage" class="message"></p>
   </div>
 
-  <!-- MESSAGERIE PRIVEE -->
   <div class="panel">
     <h2>💬 Messagerie privée</h2>
 
@@ -381,8 +380,11 @@ let selectedChatUser = null;
 let chatProfiles = {};
 
 let realtimeChannel = null;
+let messagePollingTimer = null;
+let pollingInProgress = false;
 let unreadByUser = {};
 let latestNotificationUser = null;
+let seenIncomingMessageIds = new Set();
 
 const $ = id => document.getElementById(id);
 
@@ -463,7 +465,90 @@ async function openChatForUser(userId) {
   await loadChatConversations();
 }
 
-/* NOTIFICATIONS EN TEMPS REEL */
+/* TRAITER UN NOUVEAU MESSAGE REÇU */
+async function handleIncomingMessage(newMessage) {
+  if (!currentUser || !newMessage || !newMessage.id) return;
+
+  if (newMessage.receiver_id !== currentUser.id) return;
+  if (newMessage.sender_id === currentUser.id) return;
+
+  // Ne pas traiter deux fois le même message
+  if (seenIncomingMessageIds.has(newMessage.id)) return;
+
+  // Marquer immédiatement comme traité
+  seenIncomingMessageIds.add(newMessage.id);
+
+  const senderId = newMessage.sender_id;
+
+  if (!chatProfiles[senderId]) {
+    const { data, error } = await db.from("profiles")
+      .select("id, username")
+      .eq("id", senderId)
+      .maybeSingle();
+
+    if (error) {
+      console.error("Erreur profil expéditeur :", error.message);
+    }
+
+    if (data) chatProfiles[senderId] = data;
+  }
+
+  const conversationIsOpen =
+    selectedChatUser === senderId &&
+    !$("chatArea").classList.contains("hidden") &&
+    !document.hidden;
+
+  if (conversationIsOpen) {
+    await loadChatConversation();
+  } else {
+    unreadByUser[senderId] =
+      (unreadByUser[senderId] || 0) + 1;
+
+    updateUnreadBadge();
+    showChatNotification(senderId, newMessage.content || "");
+  }
+
+  await loadChatConversations();
+
+  // Limiter la mémoire utilisée
+  if (seenIncomingMessageIds.size > 300) {
+    seenIncomingMessageIds.clear();
+    seenIncomingMessageIds.add(newMessage.id);
+  }
+}
+
+/* VERIFICATION AUTOMATIQUE DES NOUVEAUX MESSAGES */
+async function checkNewMessages() {
+  if (!currentUser || pollingInProgress) return;
+
+  pollingInProgress = true;
+
+  try {
+    const { data, error } = await db.from("messages")
+      .select("id, sender_id, receiver_id, content, created_at")
+      .eq("receiver_id", currentUser.id)
+      .order("created_at", { ascending: false })
+      .limit(100);
+
+    if (error) {
+      console.error("Erreur vérification messages :", error.message);
+      message("chatStatus",
+        "Erreur de vérification : " + error.message);
+      return;
+    }
+
+    // Traiter les messages du plus ancien au plus récent
+    for (const item of (data || []).reverse()) {
+      await handleIncomingMessage(item);
+    }
+  } catch (error) {
+    console.error("Erreur contrôle messages :", error);
+  } finally {
+    pollingInProgress = false;
+  }
+}
+
+/* NOTIFICATIONS EN TEMPS REEL + CONTROLE AUTOMATIQUE */
 async function startRealtimeMessages() {
   if (!currentUser) return;
 
@@ -471,6 +556,30 @@ async function startRealtimeMessages() {
     await db.removeChannel(realtimeChannel);
     realtimeChannel = null;
   }
+
+  if (messagePollingTimer) {
+    clearInterval(messagePollingTimer);
+    messagePollingTimer = null;
+  }
+
+  // Réinitialiser la liste des messages déjà connus
+  seenIncomingMessageIds = new Set();
+
+  // Charger les anciens messages pour ne pas les signaler comme nouveaux
+  const { data: oldMessages, error } = await db.from("messages")
+    .select("id")
+    .eq("receiver_id", currentUser.id)
+    .order("created_at", { ascending: false })
+    .limit(100);
+
+  if (error) {
+    message("chatStatus", "Erreur : " + error.message);
+    return;
+  }
+
+  (oldMessages || []).forEach(item => {
+    seenIncomingMessageIds.add(item.id);
+  });
 
   const userId = currentUser.id;
 
@@ -485,50 +594,27 @@ async function startRealtimeMessages() {
         filter: "receiver_id=eq." + userId
       },
       async payload => {
-        const newMessage = payload.new;
-
-        if (!newMessage || newMessage.sender_id === userId) {
-          return;
-        }
-
-        const senderId = newMessage.sender_id;
-
-        if (!chatProfiles[senderId]) {
-          const { data } = await db.from("profiles")
-            .select("id, username")
-            .eq("id", senderId)
-            .maybeSingle();
-
-          if (data) chatProfiles[senderId] = data;
-        }
-
-        const conversationIsOpen =
-          selectedChatUser === senderId &&
-          !$("chatArea").classList.contains("hidden") &&
-          !document.hidden;
-
-        if (conversationIsOpen) {
-          await loadChatConversation();
-        } else {
-          unreadByUser[senderId] =
-            (unreadByUser[senderId] || 0) + 1;
-
-          updateUnreadBadge();
-          showChatNotification(senderId, newMessage.content || "");
-        }
-
-        await loadChatConversations();
+        await handleIncomingMessage(payload.new);
       }
     )
     .subscribe(status => {
       if (status === "SUBSCRIBED") {
-        message("chatStatus", "Notifications en temps réel activées 🔔");
-      } else if (status === "CHANNEL_ERROR" ||
-                 status === "TIMED_OUT") {
         message("chatStatus",
-          "Erreur de connexion aux notifications. Vérifie ta connexion.");
+          "Notifications connectées 🔔 Vérification automatique activée.");
+      } else if (
+        status === "CHANNEL_ERROR" ||
+        status === "TIMED_OUT"
+      ) {
+        message("chatStatus",
+          "Realtime indisponible. Vérification automatique en cours.");
+      } else if (status === "CLOSED") {
+        message("chatStatus",
+          "Connexion Realtime fermée. Vérification automatique en cours.");
       }
     });
+
+  // Contrôle automatique toutes les 4 secondes
+  messagePollingTimer = setInterval(checkNewMessages, 4000);
 }
 
 /* ARRETER LES NOTIFICATIONS */
@@ -538,7 +624,13 @@ async function stopRealtimeMessages() {
     realtimeChannel = null;
   }
 
+  if (messagePollingTimer) {
+    clearInterval(messagePollingTimer);
+    messagePollingTimer = null;
+  }
+
   unreadByUser = {};
+  seenIncomingMessageIds.clear();
   latestNotificationUser = null;
   updateUnreadBadge();
   $("chatNotification").classList.add("hidden");
