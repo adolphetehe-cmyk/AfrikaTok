@@ -1,1 +1,127 @@
-eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBwdWh1bWt2dmtwdGhkc2Zrd2FlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4Nzc1MzgsImV4cCI6MjExMTQ1MzUzOH0.17-7hYLejET_hQzLjoZfOCYSYm8om6Ban70Rcfn_2DM
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AfrikaTok</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif}
+header{background:#171717;padding:18px;text-align:center;font-size:26px;font-weight:bold}
+header span{color:#ffc928}
+main{max-width:500px;margin:auto;padding:15px}
+.card{background:#202020;padding:18px;border-radius:15px;margin:15px 0}
+input{width:100%;padding:14px;margin:7px 0;border:0;border-radius:8px}
+button{padding:12px 16px;border:0;border-radius:8px;background:#ff3048;color:white;font-weight:bold;margin:5px;cursor:pointer}
+.secondary{background:#444}
+.video{height:350px;border-radius:15px;background:linear-gradient(140deg,#9b382d,#161616);display:grid;place-items:center;font-size:40px}
+.hidden{display:none}
+#message{color:#ffc928;font-size:14px}
+</style>
+</head>
+<body>
+<header>Afrika<span>Tok</span> 🌍</header>
+<main>
+<section class="card" id="auth">
+<h2>Bienvenue sur AfrikaTok</h2>
+<p>Crée ton compte ou connecte-toi.</p>
+<input id="email" type="email" placeholder="Ton adresse e-mail">
+<input id="password" type="password" placeholder="Mot de passe (6 caractères minimum)">
+<button onclick="signup()">Créer un compte</button>
+<button class="secondary" onclick="login()">Se connecter</button>
+<p id="message"></p>
+</section>
+
+<section class="card hidden" id="account">
+<h3>Mon compte</h3>
+<p id="userEmail"></p>
+<button onclick="logout()">Se déconnecter</button>
+</section>
+
+<section id="feed">
+<h2>Pour toi ❤️</h2>
+<div class="card">
+<div class="video">▶</div>
+<h3>@AfrikaTok</h3>
+<p>Bienvenue sur AfrikaTok ! Partage tes talents avec le monde 🌍</p>
+<button onclick="like(this)">♡ J'aime</button>
+<button onclick="share()">Partager ↗</button>
+</div>
+<div class="card">
+<div class="video" style="background:linear-gradient(140deg,#287b65,#101010)">▶</div>
+<h3>@CreateurAfricain</h3>
+<p>Musique, danse et culture africaine ❤️</p>
+<button onclick="like(this)">♡ J'aime</button>
+<button onclick="share()">Partager ↗</button>
+</div>
+</section>
+</main>
+
+<script>
+const SUPABASE_URL = "https://ppuhumkvvkpthdsfkwae.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBwdWh1bWt2dmtwdGhkc2Zrd2FlIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU4Nzc1MzgsImV4cCI6MjExMTQ1MzUzOH0.17-7hYLejET_hQzLjoZfOCYSYm8om6Ban70Rcfn_2DM";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+function message(t){
+ document.getElementById("message").textContent=t;
+}
+
+async function signup(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ if(!email || password.length<6){
+  message("Entre un e-mail et un mot de passe d'au moins 6 caractères.");
+  return;
+ }
+ const {error}=await db.auth.signUp({email,password});
+ message(error ? error.message : "Compte créé ! Vérifie tes e-mails si une confirmation est demandée.");
+}
+
+async function login(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error){message(error.message);return;}
+ message("Connexion réussie !");
+ showUser(data.user);
+}
+
+async function logout(){
+ await db.auth.signOut();
+ document.getElementById("account").classList.add("hidden");
+ document.getElementById("auth").classList.remove("hidden");
+}
+
+function showUser(user){
+ if(!user)return;
+ document.getElementById("auth").classList.add("hidden");
+ document.getElementById("account").classList.remove("hidden");
+ document.getElementById("userEmail").textContent="Connecté : "+user.email;
+}
+
+db.auth.getSession().then(({data})=>{
+ if(data.session)showUser(data.session.user);
+});
+
+db.auth.onAuthStateChange((event,session)=>{
+ if(session)showUser(session.user);
+});
+
+function like(button){
+ button.textContent=button.textContent.includes("♡")?"♥ J'aime":"♡ J'aime";
+}
+
+function share(){
+ if(navigator.share){
+  navigator.share({title:"AfrikaTok",url:location.href});
+ }else{
+  alert("AfrikaTok : "+location.href);
+ }
+}
+</script>
+</body>
+</html>
+
