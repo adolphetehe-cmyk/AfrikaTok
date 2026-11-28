@@ -2,155 +2,207 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090909">
-  <title>AfrikaTok</title>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>AfrikaTok</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-  <style>
-    * { box-sizing: border-box; }
+<style>
+* { box-sizing: border-box; }
 
-    body {
-      margin: 0;
-      background: #090909;
-      color: white;
-      font-family: Arial, sans-serif;
-    }
+body {
+  margin: 0;
+  background: #090909;
+  color: white;
+  font-family: Arial, sans-serif;
+}
 
-    header {
-      padding: 17px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid #292929;
-      position: sticky;
-      top: 0;
-      background: #090909;
-      z-index: 5;
-    }
+header {
+  padding: 17px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #292929;
+  position: sticky;
+  top: 0;
+  background: #090909;
+  z-index: 5;
+}
 
-    header h1 {
-      margin: 0;
-      color: #ffd400;
-      font-size: 25px;
-    }
+header h1 {
+  margin: 0;
+  color: #ffd400;
+  font-size: 25px;
+}
 
-    main {
-      max-width: 650px;
-      margin: auto;
-      padding: 15px;
-    }
+main {
+  max-width: 650px;
+  margin: auto;
+  padding: 15px;
+}
 
-    .panel {
-      background: #171717;
-      padding: 17px;
-      border-radius: 14px;
-      margin-bottom: 17px;
-    }
+.panel {
+  background: #171717;
+  padding: 17px;
+  border-radius: 14px;
+  margin-bottom: 17px;
+}
 
-    h2 {
-      font-size: 19px;
-      margin-top: 0;
-    }
+h2 {
+  font-size: 19px;
+  margin-top: 0;
+}
 
-    input, button {
-      width: 100%;
-      padding: 13px;
-      border-radius: 9px;
-      margin: 6px 0;
-      font-size: 15px;
-    }
+input, button {
+  width: 100%;
+  padding: 13px;
+  border-radius: 9px;
+  margin: 6px 0;
+  font-size: 15px;
+}
 
-    input {
-      background: #252525;
-      color: white;
-      border: 1px solid #444;
-    }
+input, textarea {
+  background: #252525;
+  color: white;
+  border: 1px solid #444;
+}
 
-    input[type="file"] { font-size: 13px; }
+input[type="file"] { font-size: 13px; }
 
-    button {
-      border: 0;
-      background: #ffd400;
-      color: #111;
-      font-weight: bold;
-      cursor: pointer;
-    }
+button {
+  border: 0;
+  background: #ffd400;
+  color: #111;
+  font-weight: bold;
+  cursor: pointer;
+}
 
-    button.secondary {
-      background: #333;
-      color: white;
-    }
+button.secondary {
+  background: #333;
+  color: white;
+}
 
-    button:disabled { opacity: .5; }
+button:disabled { opacity: .5; }
 
-    .hidden { display: none !important; }
+.hidden { display: none !important; }
 
-    .message {
-      color: #ffd400;
-      font-size: 14px;
-    }
+.message {
+  color: #ffd400;
+  font-size: 14px;
+}
 
-    .profile {
-      display: flex;
-      align-items: center;
-      gap: 13px;
-    }
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
 
-    .avatar {
-      width: 65px;
-      height: 65px;
-      border-radius: 50%;
-      object-fit: cover;
-      background: #ffd400;
-      color: #111;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 25px;
-      font-weight: bold;
-      flex-shrink: 0;
-    }
+.avatar {
+  width: 65px;
+  height: 65px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #ffd400;
+  color: #111;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 25px;
+  font-weight: bold;
+  flex-shrink: 0;
+}
 
-    .video-card {
-      background: #171717;
-      border-radius: 14px;
-      overflow: hidden;
-      margin-bottom: 20px;
-    }
+.video-card {
+  background: #171717;
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 20px;
+}
 
-    .video-head {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      padding: 12px;
-    }
+.video-head {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 12px;
+}
 
-    .video-head .avatar {
-      width: 42px;
-      height: 42px;
-      font-size: 17px;
-    }
+.video-head .avatar {
+  width: 42px;
+  height: 42px;
+  font-size: 17px;
+}
 
-    video {
-      width: 100%;
-      max-height: 520px;
-      background: black;
-    }
+video {
+  width: 100%;
+  max-height: 520px;
+  background: black;
+}
 
-    .video-actions { padding: 12px; }
+.video-actions { padding: 12px; }
 
-    .video-actions button {
-      width: auto;
-      padding: 9px 16px;
-    }
+.video-actions button {
+  width: auto;
+  padding: 9px 16px;
+}
 
-    .small {
-      color: #aaa;
-      font-size: 12px;
-    }
-  </style>
+.small {
+  color: #aaa;
+  font-size: 12px;
+}
+
+/* COMMENTAIRES */
+
+.comments {
+  padding: 14px;
+  border-top: 1px solid #333;
+}
+
+.comments h3 {
+  font-size: 17px;
+  margin: 0 0 12px;
+}
+
+.comment-list {
+  margin-bottom: 12px;
+}
+
+.comment {
+  padding: 10px 0;
+  border-bottom: 1px solid #292929;
+  overflow-wrap: anywhere;
+}
+
+.comment strong {
+  color: #ffd400;
+  font-size: 14px;
+}
+
+.comment p {
+  margin: 5px 0;
+  font-size: 14px;
+  white-space: pre-wrap;
+}
+
+.comment-date {
+  color: #888;
+  font-size: 11px;
+}
+
+.comment-form textarea {
+  width: 100%;
+  min-height: 65px;
+  padding: 11px;
+  border-radius: 9px;
+  resize: vertical;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+}
+
+.comment-form button {
+  margin-top: 7px;
+}
+</style>
 </head>
 
 <body>
@@ -165,66 +217,66 @@
 
 <main>
 
-  <section id="authPanel" class="panel">
-    <h2>Bienvenue sur AfrikaTok</h2>
+<section id="authPanel" class="panel">
+  <h2>Bienvenue sur AfrikaTok</h2>
 
-    <input id="email" type="email" placeholder="Adresse e-mail">
-    <input id="password" type="password" placeholder="Mot de passe">
+  <input id="email" type="email" placeholder="Adresse e-mail">
+  <input id="password" type="password" placeholder="Mot de passe">
 
-    <button id="signupBtn">Créer mon compte</button>
-    <button id="loginBtn" class="secondary">Me connecter</button>
+  <button id="signupBtn">Créer mon compte</button>
+  <button id="loginBtn" class="secondary">Me connecter</button>
 
-    <p id="authMessage" class="message"></p>
-  </section>
+  <p id="authMessage" class="message"></p>
+</section>
 
-  <section id="appPanel" class="hidden">
+<section id="appPanel" class="hidden">
 
-    <div class="panel">
-      <h2>Mon profil</h2>
+  <div class="panel">
+    <h2>Mon profil</h2>
 
-      <div class="profile">
-        <img id="myAvatar" class="avatar hidden" alt="Ma photo">
-        <div id="myInitial" class="avatar">A</div>
+    <div class="profile">
+      <img id="myAvatar" class="avatar hidden" alt="Ma photo">
+      <div id="myInitial" class="avatar">A</div>
 
-        <div>
-          <strong id="myUsername">Mon profil</strong>
-          <p class="small">Mon compte AfrikaTok</p>
-        </div>
+      <div>
+        <strong id="myUsername">Mon profil</strong>
+        <p class="small">Mon compte AfrikaTok</p>
       </div>
-
-      <input id="username" type="text"
-        placeholder="Pseudonyme (lettres, chiffres, _)">
-
-      <button id="saveProfileBtn">
-        Enregistrer mon profil
-      </button>
-
-      <label for="avatarFile">Choisir ma photo de profil</label>
-      <input id="avatarFile" type="file" accept="image/*">
-
-      <button id="uploadAvatarBtn">Envoyer ma photo</button>
-
-      <p id="profileMessage" class="message"></p>
     </div>
 
-    <div class="panel">
-      <h2>Publier une vidéo 🎬</h2>
+    <input id="username" type="text"
+      placeholder="Pseudonyme (lettres, chiffres, _)">
 
-      <p class="small">
-        Choisis une vidéo sur ton téléphone (maximum 50 Mo).
-      </p>
+    <button id="saveProfileBtn">
+      Enregistrer mon profil
+    </button>
 
-      <input id="videoFile" type="file" accept="video/*">
+    <label for="avatarFile">Choisir ma photo de profil</label>
+    <input id="avatarFile" type="file" accept="image/*">
 
-      <button id="publishBtn">Publier ma vidéo</button>
+    <button id="uploadAvatarBtn">Envoyer ma photo</button>
 
-      <p id="videoMessage" class="message"></p>
-    </div>
+    <p id="profileMessage" class="message"></p>
+  </div>
 
-    <h2>Fil d'actualité</h2>
-    <div id="feed"></div>
+  <div class="panel">
+    <h2>Publier une vidéo 🎬</h2>
 
-  </section>
+    <p class="small">
+      Choisis une vidéo sur ton téléphone (maximum 50 Mo).
+    </p>
+
+    <input id="videoFile" type="file" accept="video/*">
+
+    <button id="publishBtn">Publier ma vidéo</button>
+
+    <p id="videoMessage" class="message"></p>
+  </div>
+
+  <h2>Fil d'actualité</h2>
+  <div id="feed"></div>
+
+</section>
 </main>
 
 <script>
@@ -310,7 +362,6 @@ async function loadProfile() {
     if (createError) throw createError;
 
     currentProfile = created;
-
   } else {
     currentProfile = data;
   }
@@ -330,7 +381,6 @@ function updateMyAvatar(url) {
     $("myAvatar").src = url;
     $("myAvatar").classList.remove("hidden");
     $("myInitial").classList.add("hidden");
-
   } else {
     $("myAvatar").classList.add("hidden");
     $("myInitial").classList.remove("hidden");
@@ -374,13 +424,9 @@ async function saveProfile() {
   currentProfile = data;
 
   $("myUsername").textContent = username;
-
   updateMyAvatar(data.avatar_url);
 
-  message(
-    "profileMessage",
-    "Ton profil est enregistré ! 🎉"
-  );
+  message("profileMessage", "Ton profil est enregistré ! 🎉");
 
   await loadFeed();
 }
@@ -403,19 +449,12 @@ async function uploadAvatar() {
   }
 
   if (file.size > 5 * 1024 * 1024) {
-    message(
-      "profileMessage",
-      "La photo ne doit pas dépasser 5 Mo."
-    );
+    message("profileMessage", "La photo ne doit pas dépasser 5 Mo.");
     return;
   }
 
   $("uploadAvatarBtn").disabled = true;
-
-  message(
-    "profileMessage",
-    "Envoi de la photo en cours..."
-  );
+  message("profileMessage", "Envoi de la photo en cours...");
 
   try {
     const path =
@@ -450,26 +489,16 @@ async function uploadAvatar() {
     if (error) throw error;
 
     currentProfile = data;
-
     $("myUsername").textContent = data.username;
-
     updateMyAvatar(avatarUrl);
-
     $("avatarFile").value = "";
 
-    message(
-      "profileMessage",
-      "Photo de profil enregistrée ! 🎉"
-    );
+    message("profileMessage", "Photo de profil enregistrée ! 🎉");
 
     await loadFeed();
 
   } catch (error) {
-    message(
-      "profileMessage",
-      "Erreur : " + error.message
-    );
-
+    message("profileMessage", "Erreur : " + error.message);
   } finally {
     $("uploadAvatarBtn").disabled = false;
   }
@@ -493,19 +522,12 @@ async function publishVideo() {
   }
 
   if (file.size > 50 * 1024 * 1024) {
-    message(
-      "videoMessage",
-      "La vidéo dépasse la limite de 50 Mo."
-    );
+    message("videoMessage", "La vidéo dépasse la limite de 50 Mo.");
     return;
   }
 
   $("publishBtn").disabled = true;
-
-  message(
-    "videoMessage",
-    "Publication en cours..."
-  );
+  message("videoMessage", "Publication en cours...");
 
   try {
     const path =
@@ -535,22 +557,128 @@ async function publishVideo() {
 
     $("videoFile").value = "";
 
-    message(
-      "videoMessage",
-      "Vidéo publiée avec succès ! 🎉"
-    );
+    message("videoMessage", "Vidéo publiée avec succès ! 🎉");
 
     await loadFeed();
 
   } catch (error) {
-    message(
-      "videoMessage",
-      "Erreur : " + error.message
-    );
-
+    message("videoMessage", "Erreur : " + error.message);
   } finally {
     $("publishBtn").disabled = false;
   }
+}
+
+/* CHARGER LES COMMENTAIRES */
+
+async function loadComments(videoId) {
+  const container = $("comments-" + videoId);
+  if (!container) return;
+
+  container.textContent = "Chargement des commentaires...";
+
+  const { data: comments, error } = await db
+    .from("comments")
+    .select("*")
+    .eq("video_id", videoId)
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    container.textContent =
+      "Impossible de charger les commentaires : " + error.message;
+    return;
+  }
+
+  if (!comments || comments.length === 0) {
+    container.textContent = "Aucun commentaire pour le moment.";
+    return;
+  }
+
+  const userIds = [
+    ...new Set(comments.map(c => c.user_id))
+  ];
+
+  const { data: profiles, error: profileError } = await db
+    .from("profiles")
+    .select("id, username")
+    .in("id", userIds);
+
+  if (profileError) {
+    container.textContent = "Impossible de charger les profils.";
+    return;
+  }
+
+  const profileMap = {};
+
+  (profiles || []).forEach(profile => {
+    profileMap[profile.id] = profile.username;
+  });
+
+  container.replaceChildren();
+
+  comments.forEach(comment => {
+    const item = document.createElement("div");
+    item.className = "comment";
+
+    const username = document.createElement("strong");
+    username.textContent =
+      profileMap[comment.user_id] || "Utilisateur";
+
+    const content = document.createElement("p");
+    content.textContent = comment.content;
+
+    const date = document.createElement("span");
+    date.className = "comment-date";
+    date.textContent = new Date(comment.created_at)
+      .toLocaleString("fr-FR");
+
+    item.append(username, content, date);
+    container.appendChild(item);
+  });
+}
+
+/* PUBLIER UN COMMENTAIRE */
+
+async function publishComment(videoId, content, button) {
+  if (!currentUser) {
+    alert("Connecte-toi pour commenter.");
+    return;
+  }
+
+  content = content.trim();
+
+  if (!content) {
+    alert("Écris un commentaire avant de publier.");
+    return;
+  }
+
+  if (content.length > 500) {
+    alert("Maximum 500 caractères.");
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Publication...";
+
+  const { error } = await db
+    .from("comments")
+    .insert({
+      video_id: videoId,
+      user_id: currentUser.id,
+      content: content
+    });
+
+  button.disabled = false;
+  button.textContent = "Publier mon commentaire";
+
+  if (error) {
+    alert("Erreur : " + error.message);
+    return;
+  }
+
+  const form = button.closest("form");
+  form.querySelector("textarea").value = "";
+
+  await loadComments(videoId);
 }
 
 /* FIL D'ACTUALITE */
@@ -633,13 +761,35 @@ async function loadFeed() {
           <button class="secondary likeBtn">
             ♡ J'aime
           </button>
-
           <span class="small">AfrikaTok</span>
         </div>
+
+        <section class="comments">
+          <h3>💬 Commentaires</h3>
+
+          <div class="comment-list"
+            id="comments-${escapeHTML(video.id)}">
+            Chargement...
+          </div>
+
+          <form class="comment-form"
+            data-video-id="${escapeHTML(video.id)}">
+
+            <textarea maxlength="500"
+              placeholder="Écris ton commentaire..."
+              required></textarea>
+
+            <button type="submit">
+              Publier mon commentaire
+            </button>
+          </form>
+        </section>
 
       </article>
     `;
   }).join("");
+
+  /* BOUTONS J'AIME */
 
   feed.querySelectorAll(".likeBtn").forEach(button => {
     button.addEventListener("click", () => {
@@ -647,6 +797,23 @@ async function loadFeed() {
         button.textContent.includes("♡")
           ? "♥ J'aime"
           : "♡ J'aime";
+    });
+  });
+
+  /* CHARGER ET PUBLIER LES COMMENTAIRES */
+
+  feed.querySelectorAll(".comment-form").forEach(form => {
+    const videoId = form.dataset.videoId;
+
+    loadComments(videoId);
+
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+
+      const button = form.querySelector("button");
+      const content = form.querySelector("textarea").value;
+
+      await publishComment(videoId, content, button);
     });
   });
 }
@@ -677,7 +844,6 @@ $("signupBtn").addEventListener("click", async () => {
 
     if (data.session) {
       message("authMessage", "Compte créé !");
-
     } else {
       message(
         "authMessage",
@@ -687,7 +853,6 @@ $("signupBtn").addEventListener("click", async () => {
 
   } catch (error) {
     message("authMessage", error.message);
-
   } finally {
     $("signupBtn").disabled = false;
   }
@@ -700,10 +865,7 @@ $("loginBtn").addEventListener("click", async () => {
   const password = $("password").value;
 
   if (!email || !password) {
-    message(
-      "authMessage",
-      "Entre ton e-mail et ton mot de passe."
-    );
+    message("authMessage", "Entre ton e-mail et ton mot de passe.");
     return;
   }
 
@@ -721,7 +883,6 @@ $("loginBtn").addEventListener("click", async () => {
 
   } catch (error) {
     message("authMessage", error.message);
-
   } finally {
     $("loginBtn").disabled = false;
   }
@@ -745,20 +906,9 @@ $("logoutBtn").addEventListener("click", async () => {
 
 /* BOUTONS */
 
-$("saveProfileBtn").addEventListener(
-  "click",
-  saveProfile
-);
-
-$("uploadAvatarBtn").addEventListener(
-  "click",
-  uploadAvatar
-);
-
-$("publishBtn").addEventListener(
-  "click",
-  publishVideo
-);
+$("saveProfileBtn").addEventListener("click", saveProfile);
+$("uploadAvatarBtn").addEventListener("click", uploadAvatar);
+$("publishBtn").addEventListener("click", publishVideo);
 
 /* DEMARRER L'APPLICATION */
 
@@ -766,19 +916,13 @@ async function startApp(user) {
   if (!user || appLoading) return;
 
   appLoading = true;
-
   showApp(user);
 
   try {
     await loadProfile();
     await loadFeed();
-
   } catch (error) {
-    message(
-      "profileMessage",
-      "Erreur : " + error.message
-    );
-
+    message("profileMessage", "Erreur : " + error.message);
   } finally {
     appLoading = false;
   }
@@ -812,7 +956,6 @@ db.auth.onAuthStateChange((event, session) => {
 
   if (data.session?.user) {
     await startApp(data.session.user);
-
   } else {
     showApp(null);
   }
