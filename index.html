@@ -144,7 +144,63 @@ video { width: 100%; max-height: 520px; background: black; }
   font-family: Arial, sans-serif;
   font-size: 14px;
 }
-.comment-form button { margin-top: 7px; }
+
+/* MESSAGERIE PRIVEE */
+.chat-box {
+  background: #171717;
+  padding: 14px;
+  border-radius: 12px;
+  margin-bottom: 17px;
+}
+.chat-list { margin: 12px 0; }
+.chat-person {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px;
+  border-bottom: 1px solid #333;
+}
+.chat-person button {
+  width: auto;
+  margin: 0;
+}
+.chat-messages {
+  background: #101010;
+  border-radius: 10px;
+  padding: 12px;
+  min-height: 100px;
+  max-height: 350px;
+  overflow-y: auto;
+  margin: 12px 0;
+}
+.chat-message {
+  background: #303030;
+  padding: 10px;
+  border-radius: 10px;
+  margin: 8px 0;
+  max-width: 85%;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.chat-message.mine {
+  background: #665600;
+  margin-left: auto;
+}
+.chat-message small {
+  display: block;
+  color: #ccc;
+  font-size: 10px;
+  margin-top: 5px;
+}
+#chatText {
+  width: 100%;
+  min-height: 65px;
+  padding: 12px;
+  border-radius: 9px;
+  resize: vertical;
+  font-family: Arial, sans-serif;
+}
 </style>
 </head>
 
@@ -166,6 +222,7 @@ video { width: 100%; max-height: 520px; background: black; }
 </section>
 
 <section id="appPanel" class="hidden">
+
   <div class="panel">
     <h2>Mon profil</h2>
     <div class="profile">
@@ -207,6 +264,36 @@ video { width: 100%; max-height: 520px; background: black; }
     <p id="videoMessage" class="message"></p>
   </div>
 
+  <!-- MESSAGERIE PRIVEE -->
+  <div class="panel">
+    <h2>💬 Messagerie privée</h2>
+    <label for="chatContact">Choisir un membre</label>
+    <select id="chatContact"
+      style="width:100%;padding:12px;border-radius:9px;background:#252525;color:white;margin:8px 0">
+      <option value="">Chargement des membres...</option>
+    </select>
+    <button id="openChatBtn">Ouvrir la conversation</button>
+
+    <h3>Mes conversations</h3>
+    <div id="chatList" class="chat-list">Chargement...</div>
+
+    <div id="chatArea" class="chat-box hidden">
+      <h3 id="chatTitle">Conversation</h3>
+      <div id="chatMessages" class="chat-messages">
+        Sélectionne une conversation.
+      </div>
+      <form id="chatForm">
+        <textarea id="chatText" maxlength="2000"
+          placeholder="Écris ton message..." required></textarea>
+        <button id="sendChatBtn" type="submit">Envoyer le message</button>
+      </form>
+      <button id="refreshChatBtn" class="secondary">
+        Actualiser les messages
+      </button>
+    </div>
+    <p id="chatStatus" class="message"></p>
+  </div>
+
   <h2>Fil d'actualité</h2>
   <div id="feed"></div>
 </section>
@@ -222,6 +309,8 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 let currentUser = null;
 let currentProfile = null;
 let appLoading = false;
+let selectedChatUser = null;
+let chatProfiles = {};
 
 const $ = id => document.getElementById(id);
 
@@ -317,6 +406,7 @@ async function saveProfile() {
   message("profileMessage", "Ton profil est enregistré ! 🎉");
   await loadFeed();
   await loadFollowStats();
+  await loadChatContacts();
 }
 
 /* ENVOYER UNE PHOTO */
@@ -489,12 +579,9 @@ async function loadFollowStats() {
 
 /* SUIVRE OU NE PLUS SUIVRE */
 async function toggleFollow(userId, button) {
-  if (!currentUser) return;
-
-  if (userId === currentUser.id) return;
+  if (!currentUser || userId === currentUser.id) return;
 
   button.disabled = true;
-
   const alreadyFollowing = button.dataset.following === "true";
 
   try {
@@ -615,6 +702,214 @@ async function publishComment(videoId, content, button) {
   button.closest("form").querySelector("textarea").value = "";
   await loadComments(videoId);
 }
+
+/* MESSAGERIE PRIVEE */
+async function loadChatContacts() {
+  if (!currentUser) return;
+
+  const select = $("chatContact");
+  select.innerHTML = '<option value="">Choisir un membre</option>';
+
+  const { data, error } = await db.from("profiles")
+    .select("id, username")
+    .neq("id", currentUser.id)
+    .order("username");
+
+  if (error) {
+    message("chatStatus", "Erreur : " + error.message);
+    return;
+  }
+
+  (data || []).forEach(profile => {
+    chatProfiles[profile.id] = profile;
+
+    const option = document.createElement("option");
+    option.value = profile.id;
+    option.textContent = profile.username || "Utilisateur";
+    select.appendChild(option);
+  });
+}
+
+async function loadChatConversations() {
+  if (!currentUser) return;
+
+  const list = $("chatList");
+  list.textContent = "Chargement des conversations...";
+
+  const { data: messages, error } = await db.from("messages")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    list.textContent = "Erreur : " + error.message;
+    return;
+  }
+
+  const conversations = new Map();
+
+  (messages || []).forEach(msg => {
+    const otherId = msg.sender_id === currentUser.id
+      ? msg.receiver_id : msg.sender_id;
+
+    if (!conversations.has(otherId)) {
+      conversations.set(otherId, msg);
+    }
+  });
+
+  const ids = [...conversations.keys()];
+
+  if (ids.length === 0) {
+    list.textContent = "Aucune conversation pour le moment.";
+    return;
+  }
+
+  const { data: profiles, error: profileError } = await db.from("profiles")
+    .select("id, username").in("id", ids);
+
+  if (profileError) {
+    list.textContent = "Impossible de charger les membres.";
+    return;
+  }
+
+  (profiles || []).forEach(p => {
+    chatProfiles[p.id] = p;
+  });
+
+  list.replaceChildren();
+
+  ids.forEach(id => {
+    const profile = chatProfiles[id];
+    const item = document.createElement("div");
+    item.className = "chat-person";
+
+    const name = document.createElement("strong");
+    name.textContent = profile?.username || "Utilisateur";
+
+    const button = document.createElement("button");
+    button.textContent = "Ouvrir";
+    button.addEventListener("click", () => {
+      selectedChatUser = id;
+      $("chatContact").value = id;
+      loadChatConversation();
+    });
+
+    item.append(name, button);
+    list.appendChild(item);
+  });
+}
+
+async function loadChatConversation() {
+  if (!currentUser || !selectedChatUser) return;
+
+  const profile = chatProfiles[selectedChatUser];
+  $("chatArea").classList.remove("hidden");
+  $("chatTitle").textContent =
+    "Discussion avec " + (profile?.username || "Utilisateur");
+
+  const container = $("chatMessages");
+  container.textContent = "Chargement des messages...";
+
+  const { data: messages, error } = await db.from("messages")
+    .select("*")
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    container.textContent = "Erreur : " + error.message;
+    return;
+  }
+
+  const conversation = (messages || []).filter(msg =>
+    (msg.sender_id === currentUser.id &&
+      msg.receiver_id === selectedChatUser) ||
+    (msg.sender_id === selectedChatUser &&
+      msg.receiver_id === currentUser.id)
+  );
+
+  container.replaceChildren();
+
+  if (conversation.length === 0) {
+    container.textContent = "Aucun message. Écris le premier !";
+    return;
+  }
+
+  conversation.forEach(msg => {
+    const bubble = document.createElement("div");
+    bubble.className = "chat-message" +
+      (msg.sender_id === currentUser.id ? " mine" : "");
+
+    const content = document.createElement("div");
+    content.textContent = msg.content;
+
+    const date = document.createElement("small");
+    date.textContent = new Date(msg.created_at).toLocaleString("fr-FR");
+
+    bubble.append(content, date);
+    container.appendChild(bubble);
+  });
+
+  container.scrollTop = container.scrollHeight;
+}
+
+async function sendPrivateMessage(event) {
+  event.preventDefault();
+
+  if (!currentUser || !selectedChatUser) {
+    message("chatStatus", "Choisis d'abord un membre.");
+    return;
+  }
+
+  const content = $("chatText").value.trim();
+
+  if (!content) return;
+
+  if (content.length > 2000) {
+    message("chatStatus", "Maximum 2000 caractères.");
+    return;
+  }
+
+  $("sendChatBtn").disabled = true;
+  message("chatStatus", "Envoi du message...");
+
+  try {
+    const { error } = await db.from("messages").insert({
+      sender_id: currentUser.id,
+      receiver_id: selectedChatUser,
+      content: content
+    });
+
+    if (error) throw error;
+
+    $("chatText").value = "";
+    message("chatStatus", "Message envoyé ! 🎉");
+
+    await loadChatConversation();
+    await loadChatConversations();
+  } catch (error) {
+    message("chatStatus", "Erreur : " + error.message);
+  } finally {
+    $("sendChatBtn").disabled = false;
+  }
+}
+
+$("openChatBtn").addEventListener("click", async () => {
+  const userId = $("chatContact").value;
+
+  if (!userId) {
+    message("chatStatus", "Choisis un membre.");
+    return;
+  }
+
+  selectedChatUser = userId;
+  await loadChatConversation();
+});
+
+$("chatForm").addEventListener("submit", sendPrivateMessage);
+
+$("refreshChatBtn").addEventListener("click", async () => {
+  await loadChatConversation();
+  await loadChatConversations();
+  message("chatStatus", "Messages actualisés.");
+});
 
 /* FIL D'ACTUALITE */
 async function loadFeed() {
@@ -793,12 +1088,17 @@ $("loginBtn").addEventListener("click", async () => {
 /* DECONNEXION */
 $("logoutBtn").addEventListener("click", async () => {
   const { error } = await db.auth.signOut();
+
   if (error) {
     alert(error.message);
     return;
   }
+
   currentUser = null;
   currentProfile = null;
+  selectedChatUser = null;
+  chatProfiles = {};
+  $("chatArea").classList.add("hidden");
   showApp(null);
 });
 
@@ -817,6 +1117,8 @@ async function startApp(user) {
   try {
     await loadProfile();
     await loadFollowStats();
+    await loadChatContacts();
+    await loadChatConversations();
     await loadFeed();
   } catch (error) {
     message("profileMessage", "Erreur : " + error.message);
@@ -830,6 +1132,8 @@ db.auth.onAuthStateChange((event, session) => {
   if (event === "SIGNED_OUT") {
     currentUser = null;
     currentProfile = null;
+    selectedChatUser = null;
+    chatProfiles = {};
     showApp(null);
   } else if (
     (event === "SIGNED_IN" || event === "TOKEN_REFRESHED") &&
